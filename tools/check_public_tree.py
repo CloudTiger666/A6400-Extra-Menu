@@ -32,6 +32,8 @@ APPROVED_IMAGES = {
         '5c72bc9f173b3968b582ba05566f32f080536a7328e71d770ac6256dca7b19a0',
     'docs/images/sample-clouds-sunlight.jpg':
         '291da6ce909c0e9603a9afe049311f416b9c020ea2352a01eac5bfd50cb3f806',
+    'docs/images/wechat-sponsor.jpg':
+        '39dc7204c92354c44bc24b2cd011739d425c1e8c67f7216939f6b2594e613508',
 }
 FORBIDDEN_SUFFIXES = {
     '.elf', '.so', '.dylib', '.o', '.a', '.bin', '.dump', '.req',

@@ -36,6 +36,7 @@
 > - **[社群實戰指南：A6400-V3.x 升級工作流程與經驗教訓（docs/A6400-V3.x升級工作流程與經驗教訓.md）](docs/A6400-V3.x升級工作流程與經驗教訓.md)** — 感謝 **阿杰** 貢獻同一台 A6400 連續四次升級實戰筆記（Windows 驅動包累積排查、SCSI INQUIRY 判據、上傳確認機制與排錯速查表）。
 > - **📦 [前往 GitHub Releases 下載最新預編譯包（V4.3 SLEM `hany` 雙版本 `v4.3-slem`）](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest)**（提供 `WithTouch` 與 `WithNoTouch` 兩版，皆含 Windows WSL2 輕量雙語包、Windows 免 WSL2 雙語包與 macOS/Linux 繁簡單包；**請注意：繁體版須將相機系統語言設為「繁體中文」，簡體版須設為「简体中文」以免原廠字型缺字，並務必開啟相機「藍牙功能 = 開」與「觸控操作 = 開」**）
 > - **🔊 自訂快門音效（公開版預設不含音效，`charo=0`）**：公開倉庫與 Release 預設未隨附私人 `.pcm` 音效檔；**AI 或操作者在部署前應先詢問使用者是否需要導入快門音效（最多 3 個 `.mp3`）**——不需要則直接跳過，需要則由 AI 自動轉成 **單聲道 24 kHz Sony 32-byte SDS ADPCM**（`<= 29,760 / 24,768 / 18,560 B`）並完成重建與無需人工干預的一鍵刷入（詳見 [`docs/部署與操作規範.md`](docs/部署與操作規範.md#步驟-0ai部署前必問是否導入自訂快門音效最多-3-個確認後全程自動部署)）。若僅需純快門音功能，亦可使用 **V4.3 Sound Lite**（[`tools/build_sound_lite.sh`](tools/build_sound_lite.sh) ＋ [`tools/convert_sound_to_pcm.ps1`](tools/convert_sound_to_pcm.ps1)）。
+> - **☕ [贊助支持（微信讚賞碼 / SPONSOR.md）](SPONSOR.md)** — 本專案 100% 免費開源，如果對你有幫助，歡迎隨喜請作者喝杯咖啡，支持後續機身實測與長期維護！
 
 ---
 
@@ -133,6 +134,14 @@ python3 tools/check_public_tree.py
 ```
 
 若要從本倉庫進行相機端交叉編譯、組裝套件並透過 `Sony-PMCA-RE` 部署到 A6400（FW 2.00），請閱讀 **[部署與操作規範](docs/部署與操作規範.md)**、**[編譯與目錄說明](docs/編譯與目錄.md)** 與 **[開發與架構細節](docs/開發與架構細節.md)**。
+
+## 贊助支持
+
+本專案 **100% 免費開源**，不設任何付費解鎖限制。如果這個專案對你有幫助，歡迎透過下方**微信讚賞碼**請作者喝杯咖啡，支持後續的機身實測、底層逆向研究與長期維護（詳見 [SPONSOR.md](SPONSOR.md)）：
+
+<p align="center">
+  <img src="docs/images/wechat-sponsor.jpg" alt="微信讚賞碼" width="220" />
+</p>
 
 ## 授權與致謝
 
