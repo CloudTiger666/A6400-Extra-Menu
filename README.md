@@ -62,6 +62,12 @@
 | --- | --- |
 | <img src="docs/images/sample-bougainvillea-sky.jpg" alt="Sony A6400 機內套色直出樣片：逆光花卉與藍天" width="420"> | <img src="docs/images/sample-clouds-sunlight.jpg" alt="Sony A6400 機內套色直出樣片：日光卷雲" width="420"> |
 
+### 內置 10 款膠片模擬全家福對比
+
+> 使用內置 10 款膠片模擬的硬體 ISP 參數（`EC` 曲線 + `3×3` 色彩矩陣 + `FC` 曲線 + `5×9×9 RefAdr0` 3D LUT）對比呈現：`原廠關閉`、`Portra 400`、`CineStill 800T`、`Fuji Provia`、`Kodak Gold`、`Tri-X 400`、`Classic Chrome`、`Agfa Ultra 100`、`Polaroid 669`、`Fuji Acros`、`Polaroid PX680+`。
+
+![Sony ILCE-6400 內置 10 款膠片模擬全家福對比](docs/images/a6400-10films-family.png)
+
 ---
 
 ## 外觀版本對照
