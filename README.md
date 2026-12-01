@@ -1,5 +1,9 @@
 # A6400 Extra-Menu
 
+<p align="center">
+  <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.en.md">English</a>
+</p>
+
 ![A6400 V4.3 SLEM 機身實拍：哈蘇 2×2 田字格選單、LUT Portra 400、專屬套色相冊、Charo 快門與 1.7MP 極速畫質](docs/images/a6400-extra-menu-v43-slem.jpg)
 
 *Sony A6400 **V4.3 SLEM (`hany`)** 實機觸控浮層選單：哈蘇 2×2 田字格佈局（無自動隱藏），頂部顯示即時已轉張數與 `/1024` 佇列進度，左上 `LUT`、右上 `套色相冊 (7張)`、左下 `快門／細節設定`、右下 `畫質 (1.7MP/6MP/12MP)` 與獨立 `關閉` 鈕。*

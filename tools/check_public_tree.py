@@ -34,6 +34,8 @@ APPROVED_IMAGES = {
         '291da6ce909c0e9603a9afe049311f416b9c020ea2352a01eac5bfd50cb3f806',
     'docs/images/wechat-sponsor.jpg':
         '39dc7204c92354c44bc24b2cd011739d425c1e8c67f7216939f6b2594e613508',
+    'docs/images/a6400-10films-family.png':
+        '6b19e09731c8b7ed784f30dee01cd7e2cbaf07b4f28d1368342ca7135a5e0161',
 }
 FORBIDDEN_SUFFIXES = {
     '.elf', '.so', '.dylib', '.o', '.a', '.bin', '.dump', '.req',
@@ -64,8 +66,10 @@ def main():
             continue
         if name in APPROVED_IMAGES:
             data = p.read_bytes()
-            if (len(data) > 300000 or not data.startswith(b'\xff\xd8\xff') or
-                    not data.endswith(b'\xff\xd9') or
+            is_jpg = (len(data) <= 300000 and data.startswith(b'\xff\xd8\xff') and
+                      data.endswith(b'\xff\xd9'))
+            is_png = (len(data) <= 4000000 and data.startswith(b'\x89PNG\r\n\x1a\n'))
+            if (not (is_jpg or is_png) or
                     hashlib.sha256(data).hexdigest() != APPROVED_IMAGES[name]):
                 errors.append((name, '展示照與已核准的版本不符'))
             images += 1
