@@ -4,6 +4,32 @@
 
 ---
 
+## [V5.2.4 Universal] - 2026-12-02（根治 CamShadow 濾鏡殘留 ＋ 15 KB 原廠色彩一鍵還原包）
+
+- **根治「套用 LUT 關機再開機、點選原廠關閉仍殘留濾鏡」問題（`FilmSimLUT.mod`, `package_id = 9b71a07698774b88`）**：
+  - 針對實機日誌查明根因：Sony 正常關機會將 DRAM 中的 `COLOR_A0 / A1 / B2` 與 `CC_TUNING` 寫入 `CamShadow` 備份；舊版 `snapshot_stock_matrices()` 誤將次日開機載回之濾鏡矩陣（如 Classic Chrome `0x040e`）保存為原廠快照，導致選回「原廠關閉」又將濾鏡寫回。
+  - 新增 `is_clean_factory_a0()`（檢查 `cc_tuning == 0xffff` ＋ `A0` 出廠對角線區間 `1150..1330 / 1030..1210`）與一次性純淨原廠快照 `/tmp/a6400-stock-mat.bin`（64 B + FNV-1a）；遇汙染強制回退純正內建 `COLOR_A0/A1/B2_STOCK`。
+- **更新 15 KB 獨立「原廠色彩一鍵還原補丁包」（`package_id = 6174474950d405d4`，免 WSL / WSL2 通用）**：
+  - 修正 `cc_tuning_pa` 寫入正確 2-byte `0xffff`（Sony 原廠 3D LUT 關閉），歸零 1,215 B `RefAdr0`、寫回原廠 `EC/FC/A0/A1/B2` 並自動刪除所有 Mod 殘留；還原後正常撥開關關機一次即可覆寫 `CamShadow`。
+- **GitHub 文件三語全面翻新**：新增 `README.zh-CN.md`（简体中文）與 `README.en.md`（English），更換 V5.2.4 實機雙封面圖與動態徽章排版。
+
+---
+
+## [V5.2.3 Universal] - 2026-11-30（二／三／四級選單全觸控 ＋ LUT 防抖防閃 ＋ `freekb.elf` 空間護盾）
+
+- **二／三／四級系統 MENU 原生全觸控（`MenuTouchFull_2019/2021.mod`, MTF2 v3）**：完整支援三級子選單（`PAS_MenuListCategorizedItem` / `Modern` / `GroupedItem`）與內嵌四級彈窗（`PAS_MenuListPopup`），提供單擊高亮、再點進入／開彈窗、翻頁點、左右滑頁、單頁右滑返回與右下角 `MENU ↩` 返回。
+- **原生透明 `ViewCreativeStyle` 硬體 ISP LUT 體驗升級（`FilmSimLUT.mod`）**：移除捲動中重複重排、修正 `#5 Tri-X 400` 切換閃爍、升級滑動防抖（35 ms）並維持背景 `isp_worker_thread` 96 點 `EC/FC` 實拍保活。
+- **系統安全與空間護盾**：新增 4 KB 靜態 ARM `freekb.elf`（直接呼叫 `statvfs("/tmp")`）取代 BusyBox 缺失的 `df`/`awk`，並自動清理舊版殘留 `.pre-v3c-backup` / `.pre-compat-backup`。
+
+---
+
+## [V5.0 – V5.2.2 Universal] - 2026-11-26 ~ 2026-11-29（原生 Tab 7 模組系統 ＋ 即時硬體 ISP LUT ＋ 2019/2021 雙版通用）
+
+- **全新原生 Tab 7「模組」架構（`mlv2` / `SMOD v2`）**：不佔用獨立浮層、100% 純 RAM 運行，自動判別 ILCE-6400 FW 2.00 **2019 前期版** 與 **2021 後期版**（`libObj.so` 偏移自動匹配 + 576B `.rodata` EC/FC 指紋 Fail-Closed 校驗）。
+- **零延遲即時硬體 ISP 膠片 LUT**：內置 10 款精調膠片模擬 ＋ SD 卡免掛載唯讀直讀自訂 `.cube` LUT 包（`cube2a6400.py` 支援 Rec.709 與主矩陣色偏解放），搭配 `0x33/0x34/0x35` 三聲快門與 `boot.guard` 雙次防崩自動熔斷。
+
+---
+
 ## [V4.3 SLEM (hany)] - 2026-11-25（雙版本 With Touch / With no Touch ＋ 永久相冊秒開快取 ＋ Sound Lite）
 
 - **雙版本編譯開關（`With Touch` / `With no Touch` 穩定番）**：[`tools/build_v3_clite.sh`](tools/build_v3_clite.sh) 與 [`host-tests/build_ui_trial3.sh`](host-tests/build_ui_trial3.sh) 新增 `A6400_MTF2_ENABLE=0` 開關，提供保留自製選單觸控但不介入 Sony 原生系統 MENU 觸控之穩定番。
