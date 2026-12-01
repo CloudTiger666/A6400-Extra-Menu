@@ -4,9 +4,15 @@
   <a href="README.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <b>English</b>
 </p>
 
-![A6400 V4.3 SLEM on-camera photo: Hasselblad-style 2x2 grid menu, Portra 400 LUT, dedicated LUT Gallery, Charo shutter sound, and 1.7MP Fast mode](docs/images/a6400-extra-menu-v43-slem.jpg)
+| Native Transparent Live-View Hardware LUT (`Portra 400 · 100%`) | Native Sony MENU Tab 7 "Mods" (`SD LUT Pack / 10 Films`) |
+| --- | --- |
+| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.3 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.3 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
-*Sony A6400 **V4.3 SLEM (`hany`)** on-camera touch overlay menu: Hasselblad-inspired 2×2 grid layout (no auto-hide), top status bar showing processed count and `/1024` queue progress, top-left `LUT`, top-right `LUT Gallery (7 photos)`, bottom-left `Shutter / Film Details`, bottom-right `Resolution (1.7MP / 6MP / 12MP)`, and a dedicated `Close` button.*
+*Sony A6400 **V5.2.3 Universal (Native Tab 7 Mods Edition)** on real hardware: live zero-latency hardware ISP film LUT preview & capture directly inside Sony's native transparent **Creative Style** overlay (10 built-in films + custom SD `.cube` packs), plus a native **Tab 7 "Mods"** menu for Contrast / Saturation / LUT Strength, 3-slot shutter sounds (`0x33/0x34/0x35`), and **L2 / L3 / L4 full native MENU touch (`MTF2 v3`)**.*
+
+> **Latest Release: V5.2.3 Universal (`v5.2.3-universal`, `package_id=649ce3b558adc0c4`)** — Universal for both 2019 & 2021 FW 2.00 hardware revisions! 👉 **[Download V5.2.3 Universal on GitHub Releases (Win No-WSL / WSL2 One-Click)](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest)**
+
+Below is the complete architecture & evolution record including the V4.3 SLEM (`hany`) standalone overlay branch:
 
 A RAM-only research project for **Sony A6400 / A6100 (`ILCE-6400` / `ILCE-6100`, with community ports verified on `ILCE-6600` & `A7R4A`)**. Summoned via **MENU + Magnifier**, it provides an on-camera touch overlay to manage LUT toggling, 10 built-in film simulations, **3-tier output resolution (`1.7MP Fast` / `6MP HD` / `12MP Ultra`)**, independent **Film Details (Grain `0–3` & Halation `ON/OFF`)**, **100% preserved stock Sony Playback (`▶`) with flicker-free native instant preview & dedicated SD LUT Gallery**, and **native Sony MENU full touch control (`MTF2`)**.
 

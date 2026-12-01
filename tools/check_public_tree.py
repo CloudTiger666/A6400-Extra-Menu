@@ -36,6 +36,10 @@ APPROVED_IMAGES = {
         '39dc7204c92354c44bc24b2cd011739d425c1e8c67f7216939f6b2594e613508',
     'docs/images/a6400-10films-family.png':
         '6b19e09731c8b7ed784f30dee01cd7e2cbaf07b4f28d1368342ca7135a5e0161',
+    'docs/images/a6400-v523-live-lut.jpg':
+        'd5a84d056edc7bbdd5f9afa04b9dc43851b663014055fc0e9a0a2a1664a83664',
+    'docs/images/a6400-v523-tab7-menu.jpg':
+        'f783d4e45486e625f1bdb28123c9ab5bd8de502e846bef78a2e0596910f0292e',
 }
 FORBIDDEN_SUFFIXES = {
     '.elf', '.so', '.dylib', '.o', '.a', '.bin', '.dump', '.req',

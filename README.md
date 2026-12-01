@@ -4,9 +4,15 @@
   <b>繁體中文</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.en.md">English</a>
 </p>
 
-![A6400 V4.3 SLEM 機身實拍：哈蘇 2×2 田字格選單、LUT Portra 400、專屬套色相冊、Charo 快門與 1.7MP 極速畫質](docs/images/a6400-extra-menu-v43-slem.jpg)
+| 原生透明即時取景硬體 LUT（`Portra 400 · 100%`） | 原生系統 MENU 第 7 分頁「模組」（`SD LUT 包 / 10 款膠片`） |
+| --- | --- |
+| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.3 原生透明 ViewCreativeStyle 即時硬體 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.3 原生系統 MENU 第 7 分頁模組與 SD LUT 包管理" width="440"> |
 
-*Sony A6400 **V4.3 SLEM (`hany`)** 實機觸控浮層選單：哈蘇 2×2 田字格佈局（無自動隱藏），頂部顯示即時已轉張數與 `/1024` 佇列進度，左上 `LUT`、右上 `套色相冊 (7張)`、左下 `快門／細節設定`、右下 `畫質 (1.7MP/6MP/12MP)` 與獨立 `關閉` 鈕。*
+*Sony A6400 **V5.2.3 Universal（Tab 7 原生模組版）** 實機畫面：直接於原廠 **創意風格** 透明取景介面即時切換 10 款內置膠片與 SD 卡自訂 `.cube` 硬體 ISP LUT（**零延遲即時預覽 ＋ 原片直出保活**），並於原廠系統 MENU 新增第 7 分頁 **「模組」** 管理 SD LUT 包、對比度／飽和度／套用強度、三組快門音（`0x33/0x34/0x35`）與 **二／三／四級選單原生全觸控（MTF2 v3）**。*
+
+> **最新發佈版本：V5.2.3 Universal (`v5.2.3-universal`, `package_id=649ce3b558adc0c4`)** — 雙版 FW 2.00（2019 / 2021）通用！👉 **[前往 GitHub Releases 下載 V5.2.3 Universal（Win 免 WSL / WSL2 一鍵包）](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest)**
+
+以下同時完整保留 V4.3 SLEM (`hany`) 獨立浮層套色方案之開發紀錄與歷史版本演進：
 
 以 **MENU＋放大鏡** 召喚自製觸控浮層選單，在 Sony A6400 / A6100（`ILCE-6400` / `ILCE-6100`）機身上純 RAM 掛載管理 LUT 開關、10 款膠片模擬、**`1.7MP 極速` / `6MP 高清` / `12MP 超清` 三段畫質切換**、**「膠片細節」顆粒強度 (`0–3`) 與底片光暈 (`開/關`) 獨立調節**、**100% 保留 Sony 原廠相簿＋原生零閃屏即時預覽小窗與專屬套色相冊**，以及 **原生 MENU 全觸控（MTF2）** 的研究專案。
 
