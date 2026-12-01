@@ -18,9 +18,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.2.3</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.2.4</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>
@@ -31,15 +31,15 @@
 
 | Native Transparent Live-View Hardware LUT (`Portra 400 · 100%`) | Native Sony MENU Tab 7 "Mods" (`SD LUT Pack / 10 Films`) |
 | :---: | :---: |
-| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.3 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.3 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
+| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.4 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.4 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.2.3 Universal (Native Tab 7 Mods Edition)</b> on real hardware: zero-latency live hardware ISP film LUT preview & straight-out-of-camera capture (10 built-in films + custom SD <code>.cube</code> packs), L2/L3/L4 full native menu touch, and 3-slot custom shutter sounds.</em>
+  <em>Sony ILCE-6400 <b>V5.2.4 Universal (Native Tab 7 Mods Edition)</b> on real hardware: zero-latency live hardware ISP film LUT preview & straight-out-of-camera capture (10 built-in films + custom SD <code>.cube</code> packs), L2/L3/L4 full native menu touch, and 3-slot custom shutter sounds.</em>
 </p>
 
 ---
 
-## ✨ V5.2.3 Universal Highlights (`v5.2.3-universal`)
+## ✨ V5.2.4 Universal Highlights (`v5.2.4-universal`)
 
 <table>
   <tr>
@@ -73,7 +73,7 @@
       <ul>
         <li>Auto-detects both <b>2019</b> and <b>2021</b> <code>ILCE-6400</code> FW 2.00 factory revisions with strict fail-closed ISP fingerprinting before touching DRAM.</li>
         <li><b>100% RAM-only</b> (never modifies <code>/usr</code> or <code>WBI1</code>); includes <code>freekb.elf</code> flash shield and 2-strike <code>boot.guard</code> auto-fuse.</li>
-        <li>Ships with a 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">One-Click Stock Color Reset Patch</a></b> to return to 100% pure stock anytime.</li>
+        <li>Ships with a 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">One-Click Stock Color Reset Patch</a></b> to return to 100% pure stock anytime.</li>
       </ul>
     </td>
   </tr>
@@ -91,9 +91,9 @@
 
 | Package | Platform | Download |
 | :--- | :--- | :--- |
-| **V5.2.3 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.3-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.3.zip)** |
-| **V5.2.3 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.3-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.3.zip)** |
-| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **V5.2.4 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.4-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.4.zip)** |
+| **V5.2.4 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.4-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.4.zip)** |
+| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM (Standalone Overlay)** | A6400 / A6100 / A6600 | 2×2 grid overlay, 1.7MP/6MP/12MP LUT Gallery & Double Exposure 👉 **[Browse Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ---
@@ -112,7 +112,7 @@
 
 ---
 
-## 🕰️ Version Evolution & Community Ports (V0 → V5.2.3)
+## 🕰️ Version Evolution & Community Ports (V0 → V5.2.4)
 
 <details>
 <summary><b>Expand: V0 → V4.3 SLEM Release History & Benchmarks</b></summary>
@@ -121,7 +121,7 @@
 
 | Version | Milestones & Measurements |
 | :--- | :--- |
-| **V5.2.3 Universal (Latest)**<br>`package=649ce3b558adc0c4` | Native Tab 7 Mods, live transparent `ViewCreativeStyle` hardware ISP LUT (10 films + custom `.cube`), L2/L3/L4 full menu touch (`MTF2 v3`), `EC/FC` capture keepalive, 3-slot shutter sound, `freekb.elf` + `boot.guard`, 2019/2021 universal. |
+| **V5.2.4 Universal (Latest)**<br>`package=9b71a07698774b88` | Native Tab 7 Mods, live transparent `ViewCreativeStyle` hardware ISP LUT (10 films + custom `.cube`), L2/L3/L4 full menu touch (`MTF2 v3`), `EC/FC` capture keepalive, 3-slot shutter sound, `freekb.elf` + `boot.guard`, 2019/2021 universal. |
 | **V4.3 SLEM (`hany`)**<br>`With Touch / With no Touch` + `Sound Lite` | Hasselblad-style 2×2 touch grid, persistent SD LUT Gallery (16-slot RAM LRU cache + EXIF rotation), 1.7MP Double Exposure, 52% smaller `gzip` boot bundle, plus Sound Lite branch. |
 | **V4.1 – V4.2.1 SLEM** | 100% preserved stock Sony playback (`▶`) + `240×160` native preview popup, `12MP Ultra`, Double Exposure, and MTF2 native menu touch. |
 | **V3.9 SSLF** | Bit-exact non-NEON `picojpeg.c` acceleration (`6MP decode_ms: 249 → 138 ms`), multi-slot 24 kHz Sony SDS shutter sounds, `--safe-serial`, and A6100 support. |
