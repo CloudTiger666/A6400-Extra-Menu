@@ -1,12 +1,26 @@
-# 贊助支持 / Support A6400 Extra-Menu
+# 贊助支持 / 赞助支持 / Support A6400 Extra-Menu
 
 **A6400 Extra-Menu** 是一個 **100% 免費開源** 的 Sony α6400 / BIONZ X 研究與擴充專案，所有原始碼、建置工具與預編譯安裝包皆免費開放使用。
 
-如果這個專案讓你的相機更好玩、省下不少折騰時間，歡迎透過下方**微信讚賞碼**請作者喝杯咖啡，支持後續的機身實機測試、救磚硬體耗材、跨機型逆向研究與長期維護！
+**A6400 Extra-Menu** is a **100% free & open-source** Sony α6400 / BIONZ X research and homebrew mod project. If it breathes new life into your camera, voluntary tips help fund real-camera testing, recovery hardware, and long-term maintenance!
 
 ---
 
-## 微信讚賞（WeChat Reward）
+## 1. GitHub Sponsors（全球信用卡 Visa / Mastercard · 0% 平台抽成）
+
+<p align="center">
+  <a href="https://github.com/sponsors/PCIEARIA">
+    <img src="https://img.shields.io/badge/Sponsor%20%40PCIEARIA-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor @PCIEARIA on GitHub" />
+  </a>
+</p>
+
+<p align="center">
+  👉 <a href="https://github.com/sponsors/PCIEARIA"><b>https://github.com/sponsors/PCIEARIA</b></a>（支援單次贊助或月度支持 / One-time & monthly tiers available）
+</p>
+
+---
+
+## 2. 微信讚賞（WeChat Reward · 中港澳用戶免手續費）
 
 <p align="center">
   <img src="docs/images/wechat-sponsor.jpg" alt="微信讚賞碼" width="260" />
@@ -18,8 +32,8 @@
 
 ---
 
-### 說明
+### 說明 / Notes
 
-- 本專案完全免費開源，**不設任何付費牆或功能解鎖限制**，贊助純屬自願心意。
+- 本專案完全免費開源，**不設任何付費牆或功能解鎖限制**，贊助純屬自願心意（100% voluntary, zero paywalls）。
 - 贊助款項將主要用於：測試機身與記憶卡採購、底層除錯與救磚硬體、以及持續開發與維護更新。
 - 如果贊助時希望列名於專案致謝名單，歡迎在備註或 GitHub Issue 留下你的暱稱！

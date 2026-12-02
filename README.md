@@ -10,6 +10,7 @@
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases"><img src="https://img.shields.io/github/downloads/PCIEARIA/A6400-Extra-Menu/total?color=22c55e&style=flat-square" alt="Downloads" /></a>
   <img src="https://img.shields.io/badge/Target-ILCE--6400%20FW%202.00%20(2019%2F2021)-0ea5e9?style=flat-square" alt="Target" />
   <img src="https://img.shields.io/badge/Mode-100%25%20RAM--Only%20Safe-10b981?style=flat-square" alt="RAM-Only" />
+  <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/github/sponsors/PCIEARIA?label=Sponsor&logo=githubsponsors&color=ea4aaa&style=flat-square" alt="GitHub Sponsors" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-6366f1?style=flat-square" alt="License" /></a>
 </p>
 
@@ -176,6 +177,10 @@ python3 tools/check_public_tree.py
 ## ☕ 贊助支持
 
 本專案 **100% 免費開源**，不設任何付費解鎖限制。如果這個專案讓你的老相機煥發新生，歡迎透過下方**微信讚賞碼**請作者喝杯咖啡，支持後續機身實測與長期維護（詳見 [SPONSOR.md](SPONSOR.md)）：
+
+<p align="center">
+  <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/badge/Sponsor%20%40PCIEARIA-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor @PCIEARIA on GitHub" /></a>
+</p>
 
 <p align="center">
   <img src="docs/images/wechat-sponsor.jpg" alt="微信讚賞碼" width="210" />
