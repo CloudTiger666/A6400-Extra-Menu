@@ -4,6 +4,17 @@
 
 ---
 
+## [V5.2.6 Universal] - 2026-12-02（純 RAM 5GHz Wi-Fi ＋ 螢幕 60fps 高畫質並存 ＋ 關機瞬間還原原廠防 CamShadow）
+
+- **新增 `Wifi5GHz.mod`（Tab 7「`5GHz Wi-Fi`」，`1,436 B`，100% 純 RAM、零 `/usr` 與零 `Backup.bin` 寫入）**：
+  - 動態定位 `/usr/lib/libNetService.so` 並嚴格 Fail-Closed 校驗頁 `+0x5f000` 內 6 處 Thumb-1 `movs r0/r1, #1` 後，以 `mprotect` + ARM `cacheflush` 翻轉為 `0x02`（5GHz），並共用 `Backup_read` Hook 覆寫 `0x00A50006=0x02`、`0x013E0022={0x02,0x95}`（Ch 149）與 `0x013E003A..4B=0x01`，自動記憶於 `/tmp/a6400-wifi5g.cfg`。
+- **新增 `RearLcd60fps.mod`（Tab 7 三語「`螢幕 60fps` / `屏幕 60fps` / `Rear LCD 60fps`」，`1,348 B`，純 RAM 零寫入 `Backup.bin`）**：
+  - Hook `libbackup.so + 0x1204`（修正 `rc < 0` 回傳值判據以相容實機 `Backup_read` 回傳位元組數 `1/2`），讓「顯示畫質 = 高」與機背螢幕 59.94/60fps 絲滑取景並存，開關即時生效並記憶於 `/tmp/a6400-lcd60.cfg`。
+- **新增 `KEY_POWER_OFF (0x15010012)` 關機瞬間同步還原原廠 ISP（雙重防 `CamShadow` 汙染）**：
+  - `ShutterSound_2019/2021.mod` 在 `EventManager::push` 轉發前攔截 `0x15010012`，透過 `/tmp_bt/mods/lut_poff.ptr` 同步呼叫 `FilmSimLUT.mod` 之 `live_poweroff_restore()`，於 Sony 寫入 `CamShadow` 前寫回純正原廠 `EC/FC/A0/A1/B2`、`CC_TUNING = 0xffff`、`RefAdr0 = 0`。
+
+---
+
 ## [V5.2.4 Universal] - 2026-12-02（根治 CamShadow 濾鏡殘留 ＋ 15 KB 原廠色彩一鍵還原包）
 
 - **根治「套用 LUT 關機再開機、點選原廠關閉仍殘留濾鏡」問題（`FilmSimLUT.mod`, `package_id = 9b71a07698774b88`）**：
