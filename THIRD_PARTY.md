@@ -18,6 +18,9 @@
 | `camera/native_freeze.h` | `tools/native_camera/native_freeze.h` | 原樣保留，MIT |
 | `camera/native_ui_load_guard.c` | `tools/native_camera/native_menu_touch_trace_guard.c` | 改編；來源部分保留 MIT，新修改依本專案 LICENSE |
 | `camera/mtf2_native_touch.h` | `mods/menu_touch_full/menu_touch_full.c` (`ivica00/bionz-x-research`, commit `ffa974b5045576b5ebc758c5c685dd6d3bd7f56d`) | 改編整合進原生 UI 執行緒輪詢並加入動態位址指紋閘門；來源部分保留 MIT，新修改依本專案 LICENSE |
+| `v5-tab7/mlv2/`（除 `core_qemu.c` 外之基座檔案） | `tools/native_camera/mlv2/`（`ivica00/bionz-x-research`，commit `e5400de` / `look-lab-v0.1.0`） | 原樣或輕微路徑調整保留（`mlv2.h`、`mlv2_sys.h`、`shim.*`、`core.ld`、`mod_v2.ld`、`mlv2_trampoline.S`、`mlv2_guard.c`、`package.py`、`reference_layout_ilce6400.txt`），MIT；`core_qemu.c` 基於 `core.c` 擴充二級子選單、三語自動偵測與即時狀態標記，擴充部分依本專案 LICENSE |
+| `v5-tab7/tools/pack_mod_v2.py` | `tools/research/pack_mod_v2.py` & `pack_mod.py`（`ivica00/bionz-x-research`） | 基於上游 MIT 版擴充 `FLAG_SUBMENU`（`SMNU` 巢狀子選單）支援並內嵌 MIT `extract_elf_text`/`fnv1a_32` |
+| `v5-tab7/mods/film_sim_tab7*` | 實作架構靈感參考 [dino2048/ZV-E10-Custom-LUT](https://github.com/dino2048/ZV-E10-Custom-LUT) 與 `ivica00/bionz-x-research` (`film_sim_live_data.h`) | Sony 原廠出廠表校驗常數與 `ViewCreativeStyle` 掛接框架參考上游 MIT；10 款膠片 LUT、`sd_raw_reader.h`、5 點全管線保活、7 槽微調與相關模組依本專案 LICENSE |
 
 MIT 完整原文與版權聲明保存在 [licenses/ivica00-MIT.txt](licenses/ivica00-MIT.txt)。原本依 MIT 取得的部分仍可按 MIT 使用，包括商用；本專案的非商業條款不會抹除這些既有權利。
 

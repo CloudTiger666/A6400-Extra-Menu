@@ -161,15 +161,18 @@
 
 ---
 
-## 🛠️ 本地测试与源代码验证
+## 🛠️ 本地测试与源代码编译
 
-需要 Python 3.10+ 与 C 编译器（`cc`）；测试仅在临时目录运行，**不会连接相机、修改内存或挂载 SD 卡**：
+**V5.3.0 Universal（Tab 7 原生 8 模块）完整源码现已开源于 [`v5-tab7/`](v5-tab7/)**（包含 `core_qemu.c`、8 个 `.mod`、`sd_raw_reader.h`、`cube2a6400.py`、色彩还原与打包脚本），无需 Sony 原厂二进制即可通过 Zig 从源码复现编译；主机端测试仅在临时目录运行，**不会连接相机、修改内存或挂载 SD 卡**：
 
 ```sh
 git clone https://github.com/PCIEARIA/A6400-Extra-Menu.git
 cd A6400-Extra-Menu
 python3 -m unittest discover -p 'test_*.py' -v
 python3 tools/check_public_tree.py
+
+# 从源码完整复现编译 V5.3.0 Tab 7（需 Python 3.10+ 与 zig / pip install ziglang）
+sh v5-tab7/tools/build_tab7.sh
 ```
 
 ---

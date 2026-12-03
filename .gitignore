@@ -41,7 +41,10 @@ assets/
 
 # 本地編譯與 Python 暫存
 build/
+v5-tab7/build/
 camera/*-build*/
+*.rle
+*.mod
 __pycache__/
 *.pyc
 .venv/

@@ -146,15 +146,18 @@
 
 ---
 
-## 🛠️ Local Host Tests
+## 🛠️ Local Build & Host Tests
 
-Requires Python 3.10+ and a C compiler (`cc`). Tests run strictly on synthetic data in temp directories — **never connecting to a camera or SD card**:
+**The full V5.3.0 Universal (Tab 7 native 8-module) source tree is now open-sourced under [`v5-tab7/`](v5-tab7/)** (`core_qemu.c`, all 8 `.mod` modules, `sd_raw_reader.h`, `cube2a6400.py`, factory color reset, and packaging scripts), reproducible with Zig without any Sony proprietary binaries. Host tests run strictly on synthetic data in temp directories — **never connecting to a camera or SD card**:
 
 ```sh
 git clone https://github.com/PCIEARIA/A6400-Extra-Menu.git
 cd A6400-Extra-Menu
 python3 -m unittest discover -p 'test_*.py' -v
 python3 tools/check_public_tree.py
+
+# Reproducibly build V5.3.0 Tab 7 from source (requires Python 3.10+ & zig / pip install ziglang)
+sh v5-tab7/tools/build_tab7.sh
 ```
 
 ---
