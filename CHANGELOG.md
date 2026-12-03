@@ -4,6 +4,21 @@
 
 ---
 
+## [V5.3.0 Universal] - 2026-12-03（UI 60fps 加速 ＋ VPH 機背螢幕 5 檔校色 ＋ 連拍三聲快門引擎 ＋ 自選 LUT 快捷鍵與 18 格 SD LUT ＋ 純淨回歸原廠觸控）
+
+- **新增 `UI 60fps 加速`（`PerfFix_2019/2021.mod`，開機自動記憶）**：
+  - 7 處精確匹配 2019 / 2021 雙出廠版 `libObj.so` 之 Hook：解除 `WidgetSystem` 30fps 鎖定、降低按鍵連發遲滯、壓縮選單過場動畫至 2~4 影格並加速 `GEN_GridList` 捲動插值（`0.65f`），支援 `/tmp/a6400-perf.cfg` 跨重開機記憶與 `"SOFF"` 還原。
+- **新增 `螢幕校色`（`DisplayCal.mod`，純 RAM 調控 VPH 機背螢幕 3×3 CCM，0 Hook）**：
+  - 直接寫入 CXD90045 VPH 機背螢幕輸出通道（`0xF3445300..0xF3445314`），提供 `Apple P3 去綠` / `D65 標準中性` / `暖調電影屏` / `戶外鮮豔` / `原廠預設` 5 檔一鍵切換，含 150 ms 保活、`/tmp_bt/mods/vph_stock.bin` 原廠備份及 `/tmp/a6400-lcdcal.cfg` 持久化；**100% 僅影響機背螢幕預覽，絕不影響拍照 JPG / RAW / 錄影成片**。
+- **移植 V4.3 `InfraInput(0xa7)` 連拍引擎至 `快門聲音`（`ShutterSound_2019/2021.mod`）**：
+  - 結合 `KEY_SHUTTER_FULL`（`0x15010032`）`0 ms` 快速單點觸發與背景輪詢 `InfraInput::GetPhyKeyStatusCache(keys, 0xa7, 0)`（`180 ms` 首段延遲 → `95 ms` 高頻連發），徹底修復 V5.x 長按連拍只響第一下的問題；修正 `ss_now_ms()` 跨整秒時間跳變，並支援 5 檔 LUT 快捷鍵召喚。
+- **自選 LUT 快捷鍵 ＋ SD 卡自訂 LUT 擴充至 18 格（`SD_LUT_Pack.mod` + `FilmSimLUT.mod`）**：
+  - 「載入 SD LUT 包」新增 **LUT 快捷鍵**（`長按 MENU` / `長按 C1` / `長按 C2(刪)` / `長按 AEL` / `關閉`）與 **純SD卡 18格** 模式；外部 `.bin` 槽位上限由 6 格擴充至 18 格。
+- **精簡移除第三方選單觸控外掛（純淨 8 模組 Tab 7）**：
+  - 依社群回饋移除 `MenuTouchFull`，完全保留 Sony 原廠觸控對焦／觸控追蹤／回放雙擊縮放體驗，零誤觸干擾。
+
+---
+
 ## [V5.2.7 Universal] - 2026-12-03（長按 MENU 一鍵召喚透明 LUT ＋ 全管線 5 點 ISP 保活修復成片掉色 ＋ 半按快門自動鎖定）
 
 - **新增「長按 `MENU`（>= 0.55 秒鬆開）一鍵召喚原生透明 LUT 浮層」（實機驗證通過，0% CPU、零閃屏、2019/2021 雙版通用）**：

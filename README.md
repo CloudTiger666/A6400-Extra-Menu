@@ -2,7 +2,7 @@
 
 # A6400 Extra-Menu
 
-### Sony α6400 原生 Tab 7 模組 · 即時硬體 ISP 膠片 LUT · 螢幕 60fps · 純 RAM 5GHz Wi-Fi · 全選單觸控
+### Sony α6400 原生 Tab 7 模組 · 即時硬體 ISP 膠片 LUT · UI 60fps · VPH 螢幕校色 · 連拍三聲快門 · 5GHz Wi-Fi
 
 <p>
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><img src="https://img.shields.io/github/v/release/PCIEARIA/A6400-Extra-Menu?label=Latest%20Release&color=f97316&style=flat-square" alt="Latest Release" /></a>
@@ -19,9 +19,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.2.7 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.3.0 最新版</b></a> &nbsp;|&nbsp;
   <a href="#-內置-10-款膠片模擬全家福對比"><b>🎨 10 款膠片樣片</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安裝與排錯指南</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 贊助支持</b></a>
 </p>
@@ -41,46 +41,44 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 即時硬體 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系統 MENU 第 7 分頁模組與 SD LUT 包管理" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.2.7 Universal（Tab 7 原生模組版）</b>實機畫面：<b>長按 MENU（約 0.6 秒）即可一鍵召喚原生透明 LUT 浮層</b>，即時預覽並直出 10 款內置膠片與 SD 卡自訂 <code>.cube</code> 硬體 ISP LUT，並整合全管線 5 點 ISP 保活、半按快門自動鎖定、螢幕 60fps、純 RAM 5GHz Wi-Fi 與二／三／四級選單全觸控。</em>
+  <em>Sony ILCE-6400 <b>V5.3.0 Universal（Tab 7 原生 8 模組純淨版）</b>實機畫面：整合 <b>UI 60fps 選單流暢加速</b>、<b>VPH 機背螢幕 5 檔硬體校色</b>、<b>自選 LUT 快捷鍵（MENU / C1 / C2 / AEL）</b>、<b>SD 卡 18 格自訂 LUT</b> 與 <b>V4.3 連拍三聲快門</b>，並完全維持 Sony 原廠觸控對焦／回放體驗。</em>
 </p>
 
 ---
 
-## ✨ V5.2.7 Universal 核心亮點（`v5.2.7-universal`）
+## ✨ V5.3.0 Universal 核心亮點（`v5.3.0-universal`）
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎨 長按 MENU 一鍵召喚透明 LUT ＋ 全管線保活</h3>
+      <h3>⚡ UI 60fps 加速 ＋ VPH 機背螢幕 5 檔校色</h3>
       <ul>
-        <li><b>★ V5.2.7 新增長按 <code>MENU</code>（>= 0.55 秒鬆開）一鍵召喚</b>：免翻 7 頁選單，直接於即時取景彈出原生透明 LUT 浮層；短按 <code>MENU</code> 100% 零延遲維持原廠選單。</li>
-        <li><b>★ V5.2.7 徹底修復多次切換成片掉色</b>：升級 <b>5 點全管線 ISP 保活</b>（每 60 ms 監控並原子重寫 <code>EC + FC + A0/A1/B2 + CC_TUNING + RefAdr0</code>），且<b>半按快門改為自動鎖定 LUT</b>（僅按 <code>MENU</code> 取消）。</li>
-        <li>內置 <b>10 款精調膠片模擬</b> ＋ 免掛載唯讀 SD 卡 <code>.cube</code> 自訂 LUT 包，支援 7 槽位即時微調與滑動防抖。</li>
+        <li><b>★ 新增 <code>UI 60fps 加速</code>（<code>PerfFix</code>）</b>：解除 <code>WidgetSystem</code> 30fps 鎖定、降低按鍵連發遲滯並壓縮過場與清單捲動動畫，翻頁更跟手且跨重開機記憶。</li>
+        <li><b>★ 新增 <code>螢幕校色</code>（<code>DisplayCal</code>）</b>：純 RAM 寫入 CXD90045 VPH 機背螢幕 3×3 CCM（<code>Apple P3 去綠</code> / <code>D65 標準中性</code> / <code>暖調電影屏</code> / <code>戶外鮮豔</code> / <code>原廠預設</code>），<b>100% 僅改變機背螢幕預覽，絕不影響拍出的 JPG、RAW 或錄影成片</b>。</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>👆 二／三／四級選單原生全觸控（MTF2 v3）</h3>
+      <h3>🎨 自選 LUT 快捷鍵 ＋ SD 18 格 ＋ 全管線保活</h3>
       <ul>
-        <li>完整解鎖 Sony A6400 系統 MENU 的觸控操作，告別反覆按方向鍵。</li>
-        <li>支援 <b>分頁點擊、翻頁點、左右滑動翻頁、單頁右滑返回、右下角 <code>MENU ↩</code> 返回</b>。</li>
-        <li>一級／二級／三級列表單擊高亮、再點進入，四級彈窗點擊自動同步並套用關閉。</li>
+        <li><b>★ LUT 快捷鍵自選 ＋ 18 格 SD LUT</b>：可在「載入 SD LUT 包」自由設定 <code>長按 MENU</code> / <code>長按 C1</code> / <code>長按 C2(刪)</code> / <code>長按 AEL</code> / <code>關閉</code> 一鍵召喚透明 LUT 浮層；SD 卡自訂濾鏡擴至 <b>18 格</b>（新增「純SD卡 18格」）。</li>
+        <li>延續 <b>5 點全管線 ISP 保活（60 ms）＋ 半按快門自動鎖定</b>、10 款內置膠片與 7 槽微調。</li>
       </ul>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔊 三組可切換快門音效（<code>0x33/0x34/0x35</code>）</h3>
+      <h3>🔊 移植 V4.3 連拍引擎 ＋ 三聲快門（<code>0x33/0x34/0x35</code>）</h3>
       <ul>
-        <li>支援三組 24 kHz Sony SDS ADPCM 快門／對焦／操作音效即時切換，連拍零冷卻。</li>
-        <li>公開倉庫預設不隨附私人音檔（<code>charo=0</code>），亦支援透過 SD 卡或轉檔工具自行替換。</li>
+        <li><b>★ 修復長按連拍只響第一下</b>：融合 <code>KEY_SHUTTER_FULL</code>（<code>0 ms</code> 快速單點極速響應）與 <code>InfraInput(0xa7)</code> 硬體輪詢（長按 <code>180 ms</code> 首段後每 <code>95 ms</code> 高頻連發），支援 3 組音效即時切換與靜音模式。</li>
+        <li><b>純淨維持原廠觸控</b>：本版已移除第三方選單觸控外掛，完全保留 Sony 原廠觸控對焦／追蹤／回放縮放（無誤觸干擾）。</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <h3>🛡️ 雙版 FW 2.00 通用 ＋ 多重安全防磚</h3>
       <ul>
-        <li>自動辨識 <b>2019 前期版</b> 與 <b>2021 後期版</b> <code>ILCE-6400</code> FW 2.00，寫入硬體 ISP 前執行 Fail-Closed 指紋校驗。</li>
+        <li>自動辨識 <b>2019 前期版</b> 與 <b>2021 後期版</b> <code>ILCE-6400</code> FW 2.00，寫入硬體 ISP 前執行 Fail-Closed 指紋校驗，搭配純 RAM <code>5GHz Wi-Fi</code> 與 <code>螢幕 60fps</code>。</li>
         <li><b>100% 純 RAM 運行</b>，絕不修改 <code>/usr</code> 與 <code>WBI1</code>；內建 <code>freekb.elf</code> 空間護盾與 <code>boot.guard</code> 雙次開機自動熔斷。</li>
-        <li>附獨立 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">原廠色彩一鍵還原包</a></b>，隨時徹底回復 100% 純淨原廠。</li>
+        <li>附獨立 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">原廠色彩一鍵還原包</a></b>，隨時徹底回復 100% 純淨原廠。</li>
       </ul>
     </td>
   </tr>
@@ -93,14 +91,14 @@
 > [!IMPORTANT]
 > **開機自動載入必要前提（缺一不可）**：
 > 1. 相機 **「藍牙功能 = 開」**（飛航模式 = 關，**無需配對手機**——A6400 須由開機藍牙子進程觸發 `/etc/ld.so.preload`）。
-> 2. 相機 **「觸控操作 = 開」**，USB 連線設為 **「大容量儲存裝置」**。
+> 2. 相機 **「觸控操作 = 開」**，USB 連線設為 **「大容量儲存裝置」**、USB LUN 設為 **「多個」**。
 > 3. 安裝或回滾完成後，務必 **拔除 USB 線 → 關機 → 拔電池等待 10 秒** 再開機生效。
 
 | 套件版本 | 適用環境 | 說明與下載 |
 | :--- | :--- | :--- |
-| **V5.2.7 Universal（免 WSL 版）** | Windows 10 / 11（免裝 WSL） | 雙擊 `.bat` 一鍵安裝／回滾／診斷 👉 **[下載 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.7.zip)** |
-| **V5.2.7 Universal（WSL2 一鍵版）** | Windows 10 / 11（推薦 Win11） | 免改 Windows USB 驅動、刷完自動恢復讀卡機 👉 **[下載 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.7.zip)** |
-| **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **V5.3.0 Universal（免 WSL 版）** | Windows 10 / 11（免裝 WSL） | 雙擊 `.bat` 一鍵安裝／回滾／診斷 👉 **[下載 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.3.0.zip)** |
+| **V5.3.0 Universal（WSL2 一鍵版）** | Windows 10 / 11（推薦 Win11） | 免改 Windows USB 驅動、刷完自動恢復讀卡機 👉 **[下載 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.3.0.zip)** |
+| **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（獨立浮層相冊版）** | A6400 / A6100 / A6600 | 2×2 田字格浮層、1.7MP/6MP/12MP 套色相冊與雙重曝光 👉 **[前往歷史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ---
@@ -128,16 +126,17 @@
 
 ---
 
-## 🕰️ 歷史版本演進與外觀對照（V0 → V5.2.6）
+## 🕰️ 歷史版本演進與外觀對照（V0 → V5.3.0）
 
 <details>
-<summary><b>點擊展開：V0 → V4.3 SLEM 完整版本演進與實機數據</b></summary>
+<summary><b>點擊展開：V0 → V5.3.0 Universal 完整版本演進與實機數據</b></summary>
 
 <br>
 
 | 版本 | 重點里程碑與數據 |
 | :--- | :--- |
-| **V5.2.6 Universal（最新）**<br>`package=dc4eb6229c4e1594` | 原生 Tab 7 模組系統、透明 `ViewCreativeStyle` 即時硬體 ISP LUT（10 膠片 + 自訂 `.cube`）、二／三／四級選單全觸控（MTF2 v3）、`EC/FC` 實拍保活、三聲快門、`freekb.elf` + `boot.guard` 雙次熔斷，2019/2021 雙版通用。 |
+| **V5.3.0 Universal（最新）**<br>`package=0041dbe4309cc1c8` | 純淨 8 模組 Tab 7（維持 Sony 原廠觸控）：`UI 60fps 加速`、`DisplayCal` VPH 螢幕 5 檔校色、V4.3 連拍三聲快門（`180/95ms`）、自選 LUT 快捷鍵與 18 格 SD LUT、5 點全管線 ISP 保活、5GHz Wi-Fi、`螢幕 60fps`、`boot.guard`，2019/2021 通用。 |
+| **V5.2.6 – V5.2.7 Universal**<br>`package=ac3da60cc74f5cf1` | 長按 `MENU` 一鍵召喚透明 LUT、5 點全管線 ISP 保活與半按快門自動鎖定、純 RAM `5GHz Wi-Fi`、`螢幕 60fps` 與關機還原防 `CamShadow`。 |
 | **V4.3 SLEM (`hany`)**<br>`With Touch / With no Touch` + `Sound Lite` | 哈蘇 2×2 田字格浮層選單、SD 卡永久「套色相冊」（16 槽位 RAM 秒開 + EXIF 自動轉正）、雙重曝光 1.7MP 防 OOM、開機包 `gzip` 瘦身 52%，並收錄 Sound Lite 純淨快門音分支。 |
 | **V4.1 – V4.2.1 SLEM** | 100% 保留原廠回看相簿（`▶`）＋ `240×160` 零閃屏即時預覽、`12MP 超清`、雙重曝光與原生 MENU 觸控（MTF2）。 |
 | **V3.9 SSLF** | `picojpeg.c` 位元等價倍速最佳化（無 NEON，`6MP decode_ms: 249 → 138 ms`）、多組 24 kHz Sony SDS 快門音、`--safe-serial` 與 A6100 支援。 |
