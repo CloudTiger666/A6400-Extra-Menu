@@ -181,8 +181,8 @@ sh v5-tab7/tools/build_tab7.sh
 
 本專案 **100% 免費開源**，不設任何付費解鎖限制。如果這個專案讓你的老相機煥發新生，歡迎透過 **GitHub Sponsors** 或下方**微信讚賞碼**請作者喝杯咖啡，支持後續機身實測與長期維護（贊助方式詳見 [SPONSOR.md](SPONSOR.md)）：
 
-> 💖 **特別感謝熱心贊助支持者（完整時間線與暖心留言見 [DONORS.md](DONORS.md)）**：
-> **槿澄** · **995** · **Nuts** · **ing** · **有錢** · **雲虎** · **達叔** · **溜出來看一眼** · **HYZVT** · **Jovelo** · **艾爾.李斯特.x** 🙏
+> 💖 **特別感謝熱心贊助支持者（完整鳴謝榜見 [DONORS.md](DONORS.md)）**：
+> **槿澄** · **995** · **Nuts** · **ing** · **有錢** · **雲虎** · **達叔** · **溜出來看一眼** · **HYZVT** · **Jovelo** · **艾爾.李斯特.x** · **衝** · **阿傑** · **links Hong** · **fly** · **匿名人士** 🙏
 
 <p align="center">
   <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/badge/Sponsor%20%40PCIEARIA-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor @PCIEARIA on GitHub" /></a>
