@@ -162,9 +162,12 @@ sh v5-tab7/tools/build_tab7.sh
 
 ---
 
-## ☕ Sponsorship
+## ☕ Sponsorship & Donors Hall of Thanks
 
-This project is **100% free and open-source** with no paywalls. If it breathes new life into your camera, voluntary tips via WeChat help support hardware testing and maintenance (see [SPONSOR.md](SPONSOR.md)):
+This project is **100% free and open-source** with no paywalls. If it breathes new life into your camera, voluntary tips via **GitHub Sponsors** or WeChat help support hardware testing and maintenance (see [SPONSOR.md](SPONSOR.md)):
+
+> 💖 **Special thanks to our donors & sponsors (full timeline & messages in [DONORS.md](DONORS.md))**:
+> **槿澄** · **995** · **Nuts** · **ing** · **有钱** · **雲虎** · **达叔** · **溜出来看一眼** · **HYZVT** · **Jovelo** · **艾尔.李斯特.x** 🙏
 
 <p align="center">
   <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/badge/Sponsor%20%40PCIEARIA-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor @PCIEARIA on GitHub" /></a>
