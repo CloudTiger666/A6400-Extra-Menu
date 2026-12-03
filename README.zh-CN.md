@@ -189,5 +189,5 @@ python3 tools/check_public_tree.py
 ## 📜 授权与特别致谢
 
 - **授权条款**：本项目新增代码采用 **[PolyForm Noncommercial 1.0.0](LICENSE)**（个人非商业使用完全免费，中文重点见 [授权说明](docs/授權說明.md)）；第三方 MIT / Public Domain 组件（`picojpeg`、`jpge` 等）声明见 [THIRD_PARTY.md](THIRD_PARTY.md)。
-- **特别致谢**：感谢 **ASFC-CYJ**（α6100 实测与 `--safe-serial`）、**阿杰**（Windows 驱动与升级实战笔记）、**子康**（α6600 实机验证）、**杰**（α6400 Tab 7 实机点亮与 2021 `libObj.so` 偏移定位）、**杜**（多版本实机测试反馈）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（PR #15 永久 SD 套色相册）以及所有社区贡献者（完整名单见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)）。
+- **特别致谢**：感谢 **ASFC-CYJ**（α6100 实测与 `--safe-serial`）、**阿杰**（Windows 驱动、升级实战笔记与 `V5.3.0` 2021 机身实测）、**子康**（α6600 实机验证）、**杰**（α6400 Tab 7 实机点亮与 2021 `libObj.so` 偏移定位）、**杜**（多版本实机测试反馈）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（PR #15 永久 SD 套色相册）、**links**（`V5.2.6–V5.3.0` 实机排错与快捷键防冲突指南）、**Jovelo**（`V5.3.0` 多轮实机与连拍测试反馈）、**十一**、**2010**、**活死人**（实机点亮、屏幕校色与弹窗视频测试）以及所有社区贡献者（完整名单见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)）。
 - Sony、Kodak、Fujifilm、CineStill 等商标仅用于描述兼容性与色彩模拟风格，本项目与上述公司无官方关联。
