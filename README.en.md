@@ -54,7 +54,7 @@
     <td width="50%" valign="top">
       <h3>🎨 Custom LUT Hotkey + 18-Slot SD LUT + Keepalive</h3>
       <ul>
-        <li><b>★ Selectable LUT Summon Hotkey + 18 SD Slots</b>: pick <code>Hold MENU</code> / <code>Hold C1</code> / <code>Hold C2</code> / <code>Hold AEL</code> / <code>OFF</code> inside <code>SD LUT Pack</code>, and load up to <b>18 custom <code>.cube</code> LUTs</b> from SD (<code>All-SD 18-Slot</code> mode included).</li>
+        <li><b>★ Selectable LUT Summon Hotkey + 18 SD Slots</b>: pick <code>Hold MENU</code> (default) / <code>Hold C1</code> / <code>Hold C2</code> / <code>Hold AEL</code> / <code>OFF</code> inside <code>SD LUT Pack</code> (<b>Important</b>: before assigning <code>C1</code>/<code>C2</code>/<code>AEL</code>, first clear its original action to <b><code>Not Set</code></b> in Sony's <code>Custom Key (Shoot)</code> menu to avoid conflicting actions); supports up to <b>18 custom <code>.cube</code> LUTs</b> from SD (<code>All-SD 18-Slot</code> mode included).</li>
         <li>Keeps <b>full-pipeline 5-point ISP keepalive (60 ms) + half-press shutter auto-lock</b>, 10 built-in films, and 7-slot live grading.</li>
       </ul>
     </td>
@@ -83,10 +83,11 @@
 ## 📦 Quick Download & Prerequisites
 
 > [!IMPORTANT]
-> **Required Camera Settings for Auto-Boot**:
+> **Required Camera Settings & LUT Hotkey Note**:
 > 1. **`Bluetooth Function = On`** (`Airplane Mode = Off`, **no phone pairing needed** — A6400 relies on the Bluetooth child process to trigger `/etc/ld.so.preload`).
 > 2. **`Touch Operation = On`**, USB Connection = **`Mass Storage`**, USB LUN Setting = **`Multi`**.
-> 3. After installing or rolling back: **Unplug USB → Power Off → Pull Battery for 10 seconds** → Power On.
+> 3. **Using `C1` / `C2` / `AEL` as the LUT Hotkey**: first open Sony `MENU` → **`Custom Key (Shoot)`** and set your chosen button (`C1` / `C2` / `AEL`) to **`Not Set`**, so Sony's stock binding will not fire at the same time (not needed for the default **`Hold MENU`**).
+> 4. After installing or rolling back: **Unplug USB → Power Off → Pull Battery for 10 seconds** → Power On.
 
 | Package | Platform | Download |
 | :--- | :--- | :--- |
