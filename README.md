@@ -19,9 +19,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.2.6 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.2.7 最新版</b></a> &nbsp;|&nbsp;
   <a href="#-內置-10-款膠片模擬全家福對比"><b>🎨 10 款膠片樣片</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安裝與排錯指南</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 贊助支持</b></a>
 </p>
@@ -41,21 +41,21 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 即時硬體 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系統 MENU 第 7 分頁模組與 SD LUT 包管理" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.2.6 Universal（Tab 7 原生模組版）</b>實機畫面：於原廠透明創意風格即時預覽並直出 10 款內置膠片與 SD 卡自訂 <code>.cube</code> 硬體 ISP LUT，並整合二／三／四級選單原生全觸控與三組快門音。</em>
+  <em>Sony ILCE-6400 <b>V5.2.7 Universal（Tab 7 原生模組版）</b>實機畫面：<b>長按 MENU（約 0.6 秒）即可一鍵召喚原生透明 LUT 浮層</b>，即時預覽並直出 10 款內置膠片與 SD 卡自訂 <code>.cube</code> 硬體 ISP LUT，並整合全管線 5 點 ISP 保活、半按快門自動鎖定、螢幕 60fps、純 RAM 5GHz Wi-Fi 與二／三／四級選單全觸控。</em>
 </p>
 
 ---
 
-## ✨ V5.2.6 Universal 核心亮點（`v5.2.6-universal`）
+## ✨ V5.2.7 Universal 核心亮點（`v5.2.7-universal`）
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎨 原生透明即時硬體 ISP LUT</h3>
+      <h3>🎨 長按 MENU 一鍵召喚透明 LUT ＋ 全管線保活</h3>
       <ul>
-        <li>直接掛載於原廠 <b>創意風格</b> 透明取景介面，<b>零延遲即時預覽 ＋ 原片直出保活</b>（背景 <code>isp_worker_thread</code> 96 點 <code>EC/FC</code> 實拍防洗回）。</li>
-        <li>內置 <b>10 款精調膠片模擬</b>，並支援 SD 卡直接匯入自訂 <code>.cube</code> LUT 包（<code>cube2a6400.py</code> 支援 Rec.709 與主矩陣色偏解放）。</li>
-        <li>滑動防抖（35 ms）與無閃爍切換（修復 <code>#5 Tri-X 400</code> 切換閃爍），支援對比度／飽和度／套用強度即時微調。</li>
+        <li><b>★ V5.2.7 新增長按 <code>MENU</code>（>= 0.55 秒鬆開）一鍵召喚</b>：免翻 7 頁選單，直接於即時取景彈出原生透明 LUT 浮層；短按 <code>MENU</code> 100% 零延遲維持原廠選單。</li>
+        <li><b>★ V5.2.7 徹底修復多次切換成片掉色</b>：升級 <b>5 點全管線 ISP 保活</b>（每 60 ms 監控並原子重寫 <code>EC + FC + A0/A1/B2 + CC_TUNING + RefAdr0</code>），且<b>半按快門改為自動鎖定 LUT</b>（僅按 <code>MENU</code> 取消）。</li>
+        <li>內置 <b>10 款精調膠片模擬</b> ＋ 免掛載唯讀 SD 卡 <code>.cube</code> 自訂 LUT 包，支援 7 槽位即時微調與滑動防抖。</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -80,7 +80,7 @@
       <ul>
         <li>自動辨識 <b>2019 前期版</b> 與 <b>2021 後期版</b> <code>ILCE-6400</code> FW 2.00，寫入硬體 ISP 前執行 Fail-Closed 指紋校驗。</li>
         <li><b>100% 純 RAM 運行</b>，絕不修改 <code>/usr</code> 與 <code>WBI1</code>；內建 <code>freekb.elf</code> 空間護盾與 <code>boot.guard</code> 雙次開機自動熔斷。</li>
-        <li>附獨立 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">原廠色彩一鍵還原包</a></b>，隨時徹底回復 100% 純淨原廠。</li>
+        <li>附獨立 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">原廠色彩一鍵還原包</a></b>，隨時徹底回復 100% 純淨原廠。</li>
       </ul>
     </td>
   </tr>
@@ -98,9 +98,9 @@
 
 | 套件版本 | 適用環境 | 說明與下載 |
 | :--- | :--- | :--- |
-| **V5.2.6 Universal（免 WSL 版）** | Windows 10 / 11（免裝 WSL） | 雙擊 `.bat` 一鍵安裝／回滾／診斷 👉 **[下載 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.6.zip)** |
-| **V5.2.6 Universal（WSL2 一鍵版）** | Windows 10 / 11（推薦 Win11） | 免改 Windows USB 驅動、刷完自動恢復讀卡機 👉 **[下載 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.6.zip)** |
-| **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **V5.2.7 Universal（免 WSL 版）** | Windows 10 / 11（免裝 WSL） | 雙擊 `.bat` 一鍵安裝／回滾／診斷 👉 **[下載 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.7.zip)** |
+| **V5.2.7 Universal（WSL2 一鍵版）** | Windows 10 / 11（推薦 Win11） | 免改 Windows USB 驅動、刷完自動恢復讀卡機 👉 **[下載 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.7.zip)** |
+| **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（獨立浮層相冊版）** | A6400 / A6100 / A6600 | 2×2 田字格浮層、1.7MP/6MP/12MP 套色相冊與雙重曝光 👉 **[前往歷史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ---

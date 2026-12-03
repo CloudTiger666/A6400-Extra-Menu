@@ -19,9 +19,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.2.6</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.2.7</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>
@@ -35,21 +35,21 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.2.6 Universal (Native Tab 7 Mods Edition)</b> on real hardware: zero-latency live hardware ISP film LUT preview & straight-out-of-camera capture (10 built-in films + custom SD <code>.cube</code> packs), L2/L3/L4 full native menu touch, and 3-slot custom shutter sounds.</em>
+  <em>Sony ILCE-6400 <b>V5.2.7 Universal (Native Tab 7 Mods Edition)</b> on real hardware: <b>Long-press <code>MENU</code> (>= 0.55s) to summon the transparent live hardware ISP LUT overlay anywhere</b>, full-pipeline 5-point ISP keepalive + shutter half-press auto-lock, 60fps rear LCD, RAM-only 5GHz Wi-Fi, L2/L3/L4 full native menu touch, and 3-slot custom shutter sounds.</em>
 </p>
 
 ---
 
-## ✨ V5.2.6 Universal Highlights (`v5.2.6-universal`)
+## ✨ V5.2.7 Universal Highlights (`v5.2.7-universal`)
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🎨 Native Transparent Live Hardware ISP LUT</h3>
+      <h3>🎨 Long-Press MENU LUT Summon + Full-Pipeline Keepalive</h3>
       <ul>
-        <li>Integrated directly into Sony's native transparent <b>Creative Style</b> overlay for <b>zero-latency live preview + straight-out-of-camera JPEG capture</b> (background <code>isp_worker_thread</code> 96-point <code>EC/FC</code> keepalive).</li>
-        <li>Includes <b>10 tuned film simulations</b> plus custom SD card <code>.cube</code> LUT pack import (<code>cube2a6400.py</code> with Rec.709 & unlocked color-matrix cast).</li>
-        <li>35 ms scroll debounce, flicker-free switching (fixed <code>#5 Tri-X 400</code>), and live Contrast / Saturation / LUT Strength controls.</li>
+        <li><b>★ New in V5.2.7 — Hold <code>MENU</code> (>= 0.55s) to Summon LUT</b>: open the native transparent Creative Style LUT overlay directly without navigating 7 menu tabs; short-press <code>MENU</code> remains 100% stock with zero delay.</li>
+        <li><b>★ Fixed LUT Drop After Repeated Switches</b>: upgraded background keepalive to monitor & atomically re-arm the <b>entire ISP pipeline</b> every 60 ms (<code>EC + FC + A0/A1/B2 + CC_TUNING + RefAdr0</code>), and <b>shutter half-press now auto-locks the previewed LUT</b> (only pressing <code>MENU</code> cancels).</li>
+        <li>Includes <b>10 tuned film simulations</b> + mountless read-only SD card <code>.cube</code> LUT import and 7-slot live adjustments.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -74,7 +74,7 @@
       <ul>
         <li>Auto-detects both <b>2019</b> and <b>2021</b> <code>ILCE-6400</code> FW 2.00 factory revisions with strict fail-closed ISP fingerprinting before touching DRAM.</li>
         <li><b>100% RAM-only</b> (never modifies <code>/usr</code> or <code>WBI1</code>); includes <code>freekb.elf</code> flash shield and 2-strike <code>boot.guard</code> auto-fuse.</li>
-        <li>Ships with a 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">One-Click Stock Color Reset Patch</a></b> to return to 100% pure stock anytime.</li>
+        <li>Ships with a 15 KB <b><a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip">One-Click Stock Color Reset Patch</a></b> to return to 100% pure stock anytime.</li>
       </ul>
     </td>
   </tr>
@@ -92,9 +92,9 @@
 
 | Package | Platform | Download |
 | :--- | :--- | :--- |
-| **V5.2.6 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.6.zip)** |
-| **V5.2.6 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.6.zip)** |
-| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.6-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **V5.2.7 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.2.7.zip)** |
+| **V5.2.7 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.2.7.zip)** |
+| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.2.7-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM (Standalone Overlay)** | A6400 / A6100 / A6600 | 2×2 grid overlay, 1.7MP/6MP/12MP LUT Gallery & Double Exposure 👉 **[Browse Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ---

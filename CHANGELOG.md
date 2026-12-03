@@ -4,6 +4,18 @@
 
 ---
 
+## [V5.2.7 Universal] - 2026-12-03（長按 MENU 一鍵召喚透明 LUT ＋ 全管線 5 點 ISP 保活修復成片掉色 ＋ 半按快門自動鎖定）
+
+- **新增「長按 `MENU`（>= 0.55 秒鬆開）一鍵召喚原生透明 LUT 浮層」（實機驗證通過，0% CPU、零閃屏、2019/2021 雙版通用）**：
+  - `core_qemu.c` 新增 `core_summon_lut()` 並導出至 `/tmp_bt/mods/lut_summon.ptr`（`magic='LSUM'`），冷開機免進 Tab 7 即可直接呼叫 `FilmSimLUT.mod` 開啟原生透明 `ViewCreativeStyle`（`@V01D`）。
+  - `ShutterSound_2019/2021.mod` 之 `ss_event_hook` 於 `EventManager::push` 量測 `KEY_MENU_PRESS (0x15010102)` 至 `KEY_MENU_RELEASE (0x15010101)` 按壓時長（`0.55–5.0s`，使用 `clock_gettime(CLOCK_MONOTONIC)` 零除法實作）；短按維持 100% 原廠 `MENU` 零延遲，長按鬆開立即彈出透明 LUT 預覽浮層。
+- **徹底修復實機回報「多次切換 LUT 後成片偶發沒套上 LUT」之雙重根因（`FilmSimLUT.mod`）**：
+  1. **全管線 5 點 ISP 保活**：`isp_worker_thread` 升級為每 60 ms 同步核對 `FC[32]`、`EC[32]`、`A0[0]`、`CC_TUNING` 與 `RefAdr0` 非零錨點，任一飄移立即原子重寫整條硬體管線（`EC + FC + A0 + A1 + B2 + RefAdr0 + CC_TUNING`），徹底杜絕 Sony RTOS 重載後僅補寫曲線卻遺失 3D LUT 與色彩矩陣導致成片脫色。
+  2. **半按快門自動鎖定 LUT**：修正 `live_cs_exit()` 改為僅在明確按下 `MENU`（`action_id == 13`）時取消還原；選完 LUT 後直接半按快門開拍將自動鎖定並持久化目前濾鏡，不再誤觸 `cancel_restore`。
+- **完整承襲 V5.2.6 Hotfix**：`螢幕 60fps`（`RearLcd60fps.mod`）與 `5GHz Wi-Fi`（`Wifi5GHz.mod`）已徹底解耦，四種開關組合全數獨立穩定。
+
+---
+
 ## [V5.2.6 Universal] - 2026-12-02（純 RAM 5GHz Wi-Fi ＋ 螢幕 60fps 高畫質並存 ＋ 關機瞬間還原原廠防 CamShadow）
 
 - **新增 `Wifi5GHz.mod`（Tab 7「`5GHz Wi-Fi`」，`1,436 B`，100% 純 RAM、零 `/usr` 與零 `Backup.bin` 寫入）**：
