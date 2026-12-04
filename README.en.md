@@ -102,7 +102,7 @@
 
 > [!WARNING]
 > **PC Compatibility Notice (Huawei PCs & HarmonyOS)**:
-> - **Huawei Windows PCs are NOT recommended for deployment**: Unknown USB connection / camera detection issues may occur during installation (troubleshooting V4.3 on an A6100 using a Huawei Windows laptop previously took ~4 hours and required a custom AI-generated deployment script). Please use another standard Windows / macOS / Linux PC whenever possible.
+> - **Huawei Windows PCs are NOT recommended for deployment**: **Across ALL versions (V4.x / V5.x) and BOTH Win-NoWSL and WSL2 installers**, Huawei Windows laptops may fail to connect to the camera for unknown reasons (e.g., troubleshooting V4.3 on an A6100 using a Huawei Windows laptop previously took ~4 hours and required a custom AI-generated deployment script). Please use another standard Windows / macOS / Linux PC instead.
 > - **HarmonyOS PC (HMOS) is completely unsupported.**
 
 ---
