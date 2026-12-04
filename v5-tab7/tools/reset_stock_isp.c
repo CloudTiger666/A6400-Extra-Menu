@@ -23,6 +23,9 @@ static const struct isp_pa_set PA_2021 = {
 static const struct isp_pa_set PA_2019 = {
     0x03e3e6ccu, 0x03e784f0u, 0x0442d968u, 0x0442d97au, 0x0442e88cu, 0x0442d8c2u, 0x04490025u, 2019u
 };
+static const struct isp_pa_set PA_A6100 = {
+    0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6100u
+};
 
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;
@@ -99,6 +102,7 @@ static int zero_refadr(int fd, const struct isp_pa_set *pa) {
     /* 1. Disable 3D LUT engine (Sony stock OFF value is uint16 0xffff, ON is 0x0000) */
     uint16_t cc_off = 0xffffu;
     if (!write_table(fd, pa->cc_tuning_pa, 1, 2, &cc_off)) return 0;
+    if (pa->refadr0_pa == 0u) return 1;
     /* 2. Zero all 1,215 bytes of RefAdr0 (may span page boundary -> map 8192 bytes) */
     uint32_t base = pa->refadr0_pa & ~0xfffu, off = pa->refadr0_pa & 0xfffu;
     long m = sc6(192, 0, 8192, 3, 1, fd, (long)(base >> 12));
@@ -126,6 +130,8 @@ __attribute__((noreturn)) void _start(void) {
         pa = &PA_2021;
     } else if (lib_sz == 20860436L) {
         pa = &PA_2019;
+    } else if (lib_sz == 20864260L) {
+        pa = &PA_A6100;
     } else {
         write_str(1, "ISP_RESET_SKIP unknown_libobj\n");
         sc3(1 /* exit */, 2, 0, 0);
@@ -154,8 +160,12 @@ __attribute__((noreturn)) void _start(void) {
     sc3(6, fd, 0, 0);
 
     if (got == FC_GAMMA_STOCK[32]) {
-        write_str(1, pa->rev_tag == 2021u ? "ISP_RESET_OK rev=2021 fc32=422 refadr=0\n"
-                                          : "ISP_RESET_OK rev=2019 fc32=422 refadr=0\n");
+        if (pa->rev_tag == 0x6100u) {
+            write_str(1, "ISP_RESET_OK rev=a6100 fc32=422 refadr=0\n");
+        } else {
+            write_str(1, pa->rev_tag == 2021u ? "ISP_RESET_OK rev=2021 fc32=422 refadr=0\n"
+                                              : "ISP_RESET_OK rev=2019 fc32=422 refadr=0\n");
+        }
         sc3(1, 0, 0, 0);
     } else {
         write_str(1, "ISP_RESET_ERR readback_mismatch\n");

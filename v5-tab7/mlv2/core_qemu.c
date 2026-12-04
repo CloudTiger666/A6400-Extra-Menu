@@ -365,11 +365,12 @@ static int node_int_prop(Node *n, int32_t prop, int32_t *out) {
  * (a fresh v2 install, QEMU) those resources are empty and the tab has no icon, so the tab then
  * uses the sixth tab's icon instead. The hook is looked up at the live libObj.so base. */
 static int mtl_present(void) {
-#ifdef MLV2_TARGET_A6100
-    return 0;   /* a6100 has no v1 ModsTabLook hook; always use the sixth tab's icon */
-#else
     if (!core_libobj_ok) return 0;
     uint32_t base = REF_LIBOBJ_BASE + core_libobj_bias;
+#ifdef MLV2_TARGET_A6100
+    /* ILCE-6100 FW 1.00 libObj.so alcor hook at +0x79d526 */
+    return *(volatile uint32_t *)(base + 0x79d526u + 2u) == 0xf000f8dfu;
+#else
     /* Check both ILCE-6400 FW 2.00 (2019 rev: +0x79d526) and FW 2.00 (2021 rev: +0x79d4b6). */
     return *(volatile uint32_t *)(base + 0x79d526u + 2u) == 0xf000f8dfu ||
            *(volatile uint32_t *)(base + 0x79d4b6u + 2u) == 0xf000f8dfu;
@@ -1020,10 +1021,10 @@ static const char *state_text_top(const Mod *m, int lang) {
 #define REF_EV_CTOR      0x060bc938u
 #define REF_EVMGR_PUSH   0x067f8c49u
 #elif defined(MLV2_TARGET_A6100)
-#define REF_EVMGR_DIRECT (REF_LIBOBJ_BASE + 0x1425c70u)
-#define REF_OP_NEW       (REF_LIBOBJ_BASE + 0x000fd974u)
-#define REF_EV_CTOR      (REF_LIBOBJ_BASE + 0x00840f7du)
-#define REF_EVMGR_PUSH   (REF_LIBOBJ_BASE + 0x00842529u)
+#define REF_EVMGR_DIRECT (REF_LIBOBJ_BASE + 0x1425c60u) /* g_pEvtMgr */
+#define REF_OP_NEW       (REF_LIBOBJ_BASE + 0x000fd974u) /* _Znwj@plt */
+#define REF_EV_CTOR      (REF_LIBOBJ_BASE + 0x00840fedu) /* Event::Event(ulong, uchar, uchar) */
+#define REF_EVMGR_PUSH   (REF_LIBOBJ_BASE + 0x00842599u) /* EventManager::push(Event*, bool) */
 #else
 #define REF_EVMGR_SLOT   0x07089044u
 #define REF_OP_NEW       0x05e15974u
@@ -1443,11 +1444,7 @@ static void menu_switch_view(Ctx *c, uint32_t menu, int32_t new_sub_mod, uint32_
         c->pages[p].selected_idx = (p == pg) ? (int32_t)(rw + 1u) : 1;
     *(volatile uint32_t *)(menu + 0x1f4u) = pg + 1u;
     *(volatile uint32_t *)(menu + 0x1f8u) = rw;
-#ifdef MLV2_TARGET_A6100
-    refresh_rows(c, menu, 1);
-#else
     ((void (*)(uint32_t, uint32_t))VIEW(MLV2_MENU_REFRESH))(menu, 0u);
-#endif
 }
 
 static void popup_apply_option(Ctx *c, uint32_t opt_idx) {
@@ -1567,7 +1564,7 @@ static int core_before_enter(uint32_t menu, uint32_t leaf) {
             c->popup_armed = 0u;
             c->popup_opening = 1u;
             for (uint32_t k = 0; k < SMOD_SUBMENU_MAX_OPTS; k++) c->popup_lbl_ids[k] = 0u;
-            int rc = ((int (*)(uint32_t, uint32_t))VIEW(0x15b92044u | 1u))(menu, leaf);
+            int rc = ((int (*)(uint32_t, uint32_t))VIEW((MLV2_REF_VIEW_BASE + MLV2_OPEN_ITEM_OFF) | 1u))(menu, leaf);
             c->popup_opening = 0u;
             if (rc > 0) {
                 uint32_t popup = menu + 0xfb20u;

@@ -34,6 +34,13 @@
 #define HOLD_DELAY_MS    180u
 #define REPEAT_MS        95u
 
+#ifdef TARGET_A6100
+#define FN_BEEP_PLAY      (0x05c1f000u + 0x3f2cadu) /* A6100 libObj LkmBeepIF::beepPlay helper (Thumb) */
+#define FN_INFRA_INST     (0x05c1f000u + 0x860385u) /* A6100 libObj InfraInput::GetInstance (Thumb) */
+#define FN_INFRA_PHYKEY   (0x05c1f000u + 0x861019u) /* A6100 libObj InfraInput::GetPhyKeyStatusCache (Thumb) */
+#define FN_PTHREAD_CREATE (0x05c1f000u + 0x00101260u) /* A6100 libObj pthread_create@plt (ARM) */
+#define FN_PTHREAD_DETACH (0x05c1f000u + 0x000fecf4u) /* A6100 libObj pthread_detach@plt (ARM) */
+#else
 #ifdef LIBOBJ_2021
 #define FN_BEEP_PLAY     (0x05d18000u + 0x3f2c35u) /* libObj(2021) LkmBeepIF::beepPlay helper (Thumb) */
 #define FN_INFRA_INST    (0x05d18000u + 0x860315u) /* libObj(2021) InfraInput::GetInstance (Thumb) */
@@ -45,6 +52,7 @@
 #endif
 #define FN_PTHREAD_CREATE (0x05d18000u + 0x00101260u) /* libObj(2019/2021) pthread_create@plt (ARM) */
 #define FN_PTHREAD_DETACH (0x05d18000u + 0x000fecf4u) /* libObj(2019/2021) pthread_detach@plt (ARM) */
+#endif
 
 /* __smod_bss layout (--bss 32):
  *   [0] sound_idx      (written by mlv2 radio popup: 0=Charo, 1=Bling, 2=iPhone, 3=Silent, 4=Stock/OFF)
@@ -279,8 +287,12 @@ static void maybe_restore_lut_on_poweroff(void) {
 #define KEY_C1_RELEASE    0x15010321u
 #define KEY_C1B_PRESS     0x150102b2u
 #define KEY_C1B_RELEASE   0x150102b1u
+#define KEY_C1C_PRESS     0x15010492u
+#define KEY_C1C_RELEASE   0x15010491u
 #define KEY_C2DEL_PRESS   0x150100f2u
 #define KEY_C2DEL_RELEASE 0x150100f1u
+#define KEY_C2B_PRESS     0x15010332u
+#define KEY_C2B_RELEASE   0x15010331u
 #define KEY_AEL_PRESS     0x15010132u
 #define KEY_AEL_RELEASE   0x15010131u
 
@@ -323,18 +335,18 @@ static uint8_t read_lut_hotkey_mode(void) {
 
 static int is_hk_press(uint32_t id) {
     return (id == KEY_MENU_PRESS || id == KEY_C1_PRESS || id == KEY_C1B_PRESS ||
-            id == KEY_C2DEL_PRESS || id == KEY_AEL_PRESS);
+            id == KEY_C1C_PRESS || id == KEY_C2DEL_PRESS || id == KEY_C2B_PRESS || id == KEY_AEL_PRESS);
 }
 
 static int is_hk_release(uint32_t id) {
     return (id == KEY_MENU_RELEASE || id == KEY_C1_RELEASE || id == KEY_C1B_RELEASE ||
-            id == KEY_C2DEL_RELEASE || id == KEY_AEL_RELEASE);
+            id == KEY_C1C_RELEASE || id == KEY_C2DEL_RELEASE || id == KEY_C2B_RELEASE || id == KEY_AEL_RELEASE);
 }
 
 static int hk_matches_mode(uint32_t rel_id, uint8_t mode) {
     if (mode == 0u) return (rel_id == KEY_MENU_RELEASE);
-    if (mode == 1u) return (rel_id == KEY_C1_RELEASE || rel_id == KEY_C1B_RELEASE);
-    if (mode == 2u) return (rel_id == KEY_C2DEL_RELEASE);
+    if (mode == 1u) return (rel_id == KEY_C1_RELEASE || rel_id == KEY_C1B_RELEASE || rel_id == KEY_C1C_RELEASE);
+    if (mode == 2u) return (rel_id == KEY_C2DEL_RELEASE || rel_id == KEY_C2B_RELEASE);
     if (mode == 3u) return (rel_id == KEY_AEL_RELEASE);
     return 0; /* mode 4 = disabled */
 }
@@ -367,9 +379,15 @@ uint32_t ss_event_hook(void *mgr, void *ev, uint32_t notify) {
             __atomic_store_n(&ss_hk_down_key, id, __ATOMIC_RELEASE);
             __atomic_store_n(&ss_hk_down_ms, ss_now_ms(), __ATOMIC_RELEASE);
         }
-    } else if (!is_hk_release(id) && (id & 0xffff0000u) == 0x15010000u) {
-        /* Any other physical button cancels a pending hotkey long-press */
-        __atomic_store_n(&ss_hk_down_ms, 0u, __ATOMIC_RELEASE);
+    } else if (!is_hk_release(id) &&
+               ((id & 0xffff000fu) == 0x15010002u || (id & 0xffff000fu) == 0x15010001u)) {
+        /* Cancel pending long-press only when a DIFFERENT physical key press/release arrives;
+         * ignore same-key hold/repeat (0x...4) and Sony UI/status notifications (0x...0/0x...c). */
+        uint32_t t0 = __atomic_load_n(&ss_hk_down_ms, __ATOMIC_ACQUIRE);
+        uint32_t k0 = __atomic_load_n(&ss_hk_down_key, __ATOMIC_ACQUIRE);
+        if (t0 != 0u && (id & 0xfffffff0u) != (k0 & 0xfffffff0u)) {
+            __atomic_store_n(&ss_hk_down_ms, 0u, __ATOMIC_RELEASE);
+        }
     }
     uint32_t ret = ss_original_event_push(mgr, ev, notify);
     if (is_hk_release(id)) {

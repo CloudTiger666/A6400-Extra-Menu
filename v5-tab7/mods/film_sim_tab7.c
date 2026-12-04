@@ -34,6 +34,42 @@
 /* Reference layout base (relocated automatically by pack_mod_v2 --reloc-layout).
  * All external calls use viewUnified2.so PLT stubs (ARM mode, bit 0 = 0), so FilmSimLUT.mod
  * has ZERO libObj.so offset dependencies and works identically on both 2019 & 2021 FW 2.00! */
+#ifdef TARGET_A6100
+/* ILCE-6100 FW 1.00 viewUnified2.so (reference_layout_ilce6100.txt base 0x15116000) */
+#define VU_BASE 0x15116000u
+
+/* viewUnified2.so PLT stubs (ARM mode, bit 0 = 0!) */
+#define PLT_OPEN_VIEW       (VU_BASE + 0x153b00u)
+#define PLT_SET_TEXT_DIRECT (VU_BASE + 0x150034u)
+#define PLT_SET_LOCAL_POS   (VU_BASE + 0x1515b8u)
+#define PLT_GET_LOCAL_POS   (VU_BASE + 0x150aa0u)
+#define PLT_SET_LOCAL_SCALE (VU_BASE + 0x14f63cu)
+#define WIDGET_SCALE_OFF    0x54u
+#define PLT_GET_WIDGET      (VU_BASE + 0x14fc88u)
+#define PLT_CLOSE_VIEW      (VU_BASE + 0x150244u)
+#define PLT_OP_NEW          (VU_BASE + 0x14fbb4u)
+#define PLT_SET_DISP_STATE  (VU_BASE + 0x153a14u)
+#define PLT_SET_GREYOUT     (VU_BASE + 0x154b8cu)
+#define PLT_GET_LANG_MODE   (VU_BASE + 0x154bd8u)
+#define PLT_CHECK_LABEL     (VU_BASE + 0x155dbcu)
+#define PLT_CHECK_ICON      (VU_BASE + 0x14f9acu)
+#define PLT_GET_MENU_ID     (VU_BASE + 0x1560e0u)
+#define PLT_SET_CURSOR      (VU_BASE + 0x155478u)
+#define PLT_UPDATE_BELT     (VU_BASE + 0x1560ecu)
+
+#define LANG_ZH_TW 0
+#define LANG_ZH_CN 1
+#define LANG_EN    2
+
+/* viewUnified2.so internal Thumb functions (bit 0 = 1) */
+#define FN_WRAPPER_CS_CTOR  (VU_BASE + 0x2d8e3du)
+#define FN_SET_ITEM_VIS     (VU_BASE + 0x5d0975u)
+#define FN_UPDATE_BELT_DIM  (VU_BASE + 0x5d0ee5u)
+#define FN_CAST_BTN_COMBO   (VU_BASE + 0x59b20du)
+#define FN_BTN_SET_VALUE    (VU_BASE + 0x59b351u)
+#define FN_BTN_SET_FOCUS    (VU_BASE + 0x59b189u)
+#define FN_CAST_OPT_BOX     (VU_BASE + 0x56b6b1u)
+#else
 #define VU_BASE 0x155e6000u
 
 /* viewUnified2.so PLT stubs (ARM mode, bit 0 = 0!) */
@@ -67,6 +103,7 @@
 #define FN_BTN_SET_VALUE    (VU_BASE + 0x599d99u) /* PAS_BtnCombo::setValue(box, -3..+3) */
 #define FN_BTN_SET_FOCUS    (VU_BASE + 0x599bd1u) /* PAS_BtnCombo::setFocus(box, 0/1) */
 #define FN_CAST_OPT_BOX     (VU_BASE + 0x56a0f9u) /* Box-style label widget cast (0x33540d88) */
+#endif
 
 /* ViewCreativeStyle widget IDs (verified in A6400 viewUnified2.so & viewCreativeStyle.uxc) */
 #define WID_TITLE_LBL  0x43384bb3u /* Top white screen header ("風格設定" -> "自定義 LUT") */
@@ -604,10 +641,17 @@ static void tune_matrix9(const int16_t *stock9, const int16_t *sim9,
  *   Index 0 (profile=1): 2021 factory revision (libObj 20,862,756 B, EventManager::push 0x0655a528)
  *   Index 1 (profile=2): 2019 factory revision (libObj 20,860,436 B, EventManager::push 0x0655a598, QEMU)
  */
+#ifdef TARGET_A6100
+static const struct isp_pa_set ISP_PROFILES[2] = {
+    { 0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6100u },
+    { 0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6100u },
+};
+#else
 static const struct isp_pa_set ISP_PROFILES[2] = {
     { 0x03e55330u, 0x03e8f154u, 0x0444a244u, 0x0444a256u, 0x0444b168u, 0x0444a19eu, 0x044acd27u, 0x2021u },
     { 0x03e3e6ccu, 0x03e784f0u, 0x0442d968u, 0x0442d97au, 0x0442e88cu, 0x0442d8c2u, 0x04490025u, 0x2019u },
 };
+#endif
 
 static int read_table_u16(int fd, uint32_t pa, int n, uint16_t *dst) {
     uint32_t base = pa & ~0xfffu, off = pa & 0xfffu;
@@ -893,7 +937,7 @@ static int load_ram_isp_cache(volatile struct live_state *s) {
     long r = sc3(3, fd, (long)&blob, (long)sizeof(blob));
     sc3(6, fd, 0, 0);
     if (r != (long)sizeof(blob)) return 0;
-    if (blob.pa.rev_tag != 0x2021u && blob.pa.rev_tag != 0x2019u && blob.pa.rev_tag != 0x5ca0u) return 0;
+    if (blob.pa.rev_tag != 0x2021u && blob.pa.rev_tag != 0x2019u && blob.pa.rev_tag != 0x6100u && blob.pa.rev_tag != 0x5ca0u) return 0;
     s->dyn_pa = blob.pa;
     if (blob.mat_magic == 0x4d415431u) {
         for (int i = 0; i < 9; i++) {
