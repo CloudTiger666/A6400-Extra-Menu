@@ -40,6 +40,8 @@ APPROVED_IMAGES = {
         'd5a84d056edc7bbdd5f9afa04b9dc43851b663014055fc0e9a0a2a1664a83664',
     'docs/images/a6400-v523-tab7-menu.jpg':
         'f783d4e45486e625f1bdb28123c9ab5bd8de502e846bef78a2e0596910f0292e',
+    'docs/images/a6400-v542-cine422-menu.jpg':
+        '3f41d203d5ed6e4a31bbe9fdada6ef18c15524119dbc6c66b796bec19f87ddb4',
 }
 FORBIDDEN_SUFFIXES = {
     '.elf', '.so', '.dylib', '.o', '.a', '.bin', '.dump', '.req',

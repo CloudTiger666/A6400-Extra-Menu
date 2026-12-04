@@ -32,9 +32,9 @@
 
 ---
 
-| Native Transparent Live-View Hardware LUT (`Portra 400 · 100%`) | Native Sony MENU Tab 7 "Mods" (`SD LUT Pack / 10 Films`) |
+| Native Transparent Live-View Hardware LUT (`Portra 400 · 100%`) | V5.4.2 Native Tab 7 "Cine 10b 4:2:2" (`4K/1080p Auto-Link`) |
 | :---: | :---: |
-| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
+| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v542-cine422-menu.jpg" alt="Sony A6400 V5.4.2 native MENU Tab 7 Cine 10b 4:2:2 submenu on real hardware" width="440"> |
 
 <p align="center">
   <em>Sony ILCE-6400 <b>V5.4.2 Universal (10-Module Tab 7 Edition)</b>: adds <b>Cine 10-bit 4:2:2 (6K-oversampled 1080p 10-bit + 4K high-bitrate hardware auto-link)</b>, <b>No-SD-Card Stock Boot & SD <code>A6400_OFF</code> Killswitch</b>, and <b>One-Click Safe Reset</b>, alongside <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, <b>Custom LUT Hotkeys</b>, <b>18-Slot SD LUTs</b>, and <b>V4.3 Burst Shutter Sounds</b>.</em>

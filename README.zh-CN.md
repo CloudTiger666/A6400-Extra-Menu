@@ -38,9 +38,9 @@
 
 ---
 
-| 原生透明实时取景硬件 LUT（`Portra 400 · 100%`） | 原生系统 MENU 第 7 标签页「模组」（`SD LUT 包 / 10 款胶片`） |
+| 原生透明实时取景硬件 LUT（`Portra 400 · 100%`） | V5.4.2 原生 Tab 7「电影 10b 4:2:2」（`4K/1080p 自动联动`） |
 | :---: | :---: |
-| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 实时硬件 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系统 MENU 第 7 标签页模组与 SD LUT 包管理" width="440"> |
+| <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 原生透明 ViewCreativeStyle 实时硬件 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v542-cine422-menu.jpg" alt="Sony A6400 V5.4.2 原生系统 MENU 第 7 标签页 电影 10b 4:2:2 实机画面" width="440"> |
 
 <p align="center">
   <em>Sony ILCE-6400 <b>V5.4.2 Universal（Tab 7 原生 10 模组全能版）</b>实机画面：新增 <b>电影 10b 4:2:2（6K超采1080 10-bit ＋ 4K 高码率硬件自动联动防绿屏）</b>、<b>拔卡回原厂 ＋ SD <code>A6400_OFF</code> 急停开关</b>、<b>Tab 7 一键安全复位还原</b>，并整合 <b>UI 60fps 加速</b>、<b>VPH 屏幕 5 档校色</b>、<b>自选 LUT 快捷键</b>、<b>SD 卡 18 格自定义 LUT</b> 与 <b>V4.3 连拍三声快门</b>。</em>
