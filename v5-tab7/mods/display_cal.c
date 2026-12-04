@@ -345,6 +345,31 @@ static void ensure_worker(volatile struct dcal_state *s) {
     }
 }
 
+static void dcal_off_cb(void) {
+    volatile struct dcal_state *s = DC;
+    s->cfg_preset = DCAL_OFF;
+    s->active_preset = DCAL_OFF;
+    stop_worker_sync(s);
+    apply_vph_ccm(s, DCAL_OFF);
+    save_persist(DCAL_OFF);
+}
+
+static void publish_dcal_cb(int active) {
+    static const char cb_path[] = "/tmp_bt/mods/dcal_off.ptr";
+    if (!active) {
+        sc3(10 /* unlink */, (long)cb_path, 0, 0);
+        return;
+    }
+    uint32_t rec[2];
+    rec[0] = 0x4443414Cu; /* "DCAL" */
+    rec[1] = (uint32_t)(uintptr_t)&dcal_off_cb;
+    int fd = (int)sc3(5, (long)cb_path, 0x241, 0644);
+    if (fd >= 0) {
+        sc3(4, fd, (long)rec, 8);
+        sc3(6, fd, 0, 0);
+    }
+}
+
 __attribute__((section(".text.dcal_life"), used, visibility("default")))
 void dcal_life(int on) {
     volatile struct dcal_state *s = DC;
@@ -354,6 +379,7 @@ void dcal_life(int on) {
         stop_worker_sync(s);
         apply_vph_ccm(s, DCAL_OFF);
         save_persist(DCAL_OFF);
+        publish_dcal_cb(0);
         return;
     }
     if (on == 3) {
@@ -365,6 +391,7 @@ void dcal_life(int on) {
         }
         if (s->cfg_preset >= DCAL_OFF) {
             s->active_preset = DCAL_OFF;
+            publish_dcal_cb(0);
             write_log("dcal_boot_off", DCAL_OFF, 0u, 0u);
             return;
         }
@@ -373,17 +400,20 @@ void dcal_life(int on) {
         s->active_preset = DCAL_OFF;
         stop_worker_sync(s);
         apply_vph_ccm(s, DCAL_OFF);
+        publish_dcal_cb(0);
         if (on != 3) save_persist(DCAL_OFF);
         return;
     }
     int rc = apply_vph_ccm(s, s->cfg_preset);
     if (rc == 0) {
         if (on != 3) save_persist(s->cfg_preset);
+        publish_dcal_cb(1);
         ensure_worker(s);
     } else if (on == 3) {
         /* Fail-safe: if VPH MMIO unavailable on boot, reset saved cfg so camera never loops */
         s->cfg_preset = DCAL_OFF;
         s->active_preset = DCAL_OFF;
+        publish_dcal_cb(0);
         save_persist(DCAL_OFF);
     }
 }

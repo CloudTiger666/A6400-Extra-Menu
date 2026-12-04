@@ -23,6 +23,7 @@
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7 (Last Menu-Touch Version)</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="docs/V5.4.2-Video-and-Safety-Guide.en.md"><b>🎬 V5.4.2 Video & Safety Guide</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>

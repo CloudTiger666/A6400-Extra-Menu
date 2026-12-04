@@ -268,7 +268,32 @@ check_elf_syms "$OUT/dcal.elf"
     --submenu-item "螢幕校色:4:Apple P3 去綠|D65 標準中性|暖調電影屏|戶外鮮豔|原廠預設" \
     --out "$OUT/DisplayCal.mod" > "$OUT/dcal_pack.json"
 
-# 11. Build freekb.elf & reset_stock_isp.elf helpers
+# 11. Build Cine422.mod (Universal 2019/2021 4K/1080p Auto-Link 6K->1080p 10-bit 4:2:2 + 4K High-Bitrate, default OFF)
+zig_cc "${common[@]}" -fpie -fvisibility=hidden -I"$MODS_SRC" -c "$MODS_SRC/cine422.c" -o "$OUT/cine422.o"
+check_relocs_and_syms "$OUT/cine422.o"
+zig_ld --build-id=none --no-gc-sections -T "$MLV2_SRC/mod_v2.ld" "$OUT/cine422.o" -o "$OUT/cine422.elf"
+check_elf_syms "$OUT/cine422.elf"
+"$PY" "$TOOLS_DIR/pack_mod_v2.py" --elf "$OUT/cine422.elf" --name "電影 10b 4:2:2" \
+    --on cine_on --off cine_off --bss 128 \
+    --submenu-bss-off 4 --submenu-cfg cine_cfg \
+    --submenu-item "錄影模式:0:6K超採1080 10b|4K高碼率 4:2:0" \
+    --submenu-item "4K 碼率:0:原廠 100M|150 Mbps|200 Mbps|240 Mbps" \
+    --submenu-item "GOP 結構:0:短GOP無B幀|短 GOP|原廠 GOP" \
+    --submenu-item "錄影銳化:0:柔和 50%|原廠預設" \
+    --submenu-item "錄影降噪:0:關閉降噪|原廠預設" \
+    --out "$OUT/Cine422.mod" > "$OUT/cine422_pack.json"
+
+# 12. Build SafeReset.mod (Universal 2019/2021 Tab 7 One-Click Safe Factory Reset, default Cancel)
+zig_cc "${common[@]}" -fpie -fvisibility=hidden -I"$MODS_SRC" -c "$MODS_SRC/safe_reset.c" -o "$OUT/safe_reset.o"
+check_relocs_and_syms "$OUT/safe_reset.o"
+zig_ld --build-id=none --no-gc-sections -T "$MLV2_SRC/mod_v2.ld" "$OUT/safe_reset.o" -o "$OUT/safe_reset.elf"
+check_elf_syms "$OUT/safe_reset.elf"
+"$PY" "$TOOLS_DIR/pack_mod_v2.py" --elf "$OUT/safe_reset.elf" --name "安全復位還原" \
+    --bss 32 --submenu-bss-off 0 --submenu-cfg safe_reset_cfg \
+    --submenu-item "安全復位還原:1:確認還原|取消" \
+    --out "$OUT/SafeReset.mod" > "$OUT/safe_reset_pack.json"
+
+# 13. Build freekb.elf (--sd-guard exFAT/FAT32/FAT16 killswitch) & reset_stock_isp.elf helpers
 zig_cc -target arm-linux-musleabi -static -Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections \
     -Wall -Wextra -Werror -mcpu=cortex_a5 -mfloat-abi=softfp \
     "$TOOLS_DIR/freekb.c" -o "$OUT/freekb.elf"
@@ -278,6 +303,6 @@ zig_cc -target arm-linux-gnueabi -mcpu=cortex_a5 -mfloat-abi=softfp \
     -Wl,--gc-sections -ffunction-sections -fdata-sections \
     -I"$MODS_SRC" "$TOOLS_DIR/reset_stock_isp.c" -o "$OUT/reset_stock_isp.elf"
 
-echo "=== BUILD V5.3.0 TAB 7 OK ($OUT) ==="
+echo "=== BUILD V5.4.2 TAB 7 OK ($OUT) ==="
 ls -lh "$MLV2_OUT/core.bin" "$MLV2_OUT/mlv2.req" "$MLV2_OUT/mlv2_guard_compact.elf" \
        "$OUT/freekb.elf" "$OUT/reset_stock_isp.elf" "$OUT"/*.mod "$OUT"/release/*.mod "$OUT"/lut_packs/*.bin

@@ -237,6 +237,25 @@ static const char *tr_text(const char *s, int lang) {
     if (!ml_strcmp(s, "螢幕 60fps"))     return lang == LANG_ZH_CN ? "屏幕 60fps" : "Rear LCD 60fps";
     if (!ml_strcmp(s, "UI 60fps 加速"))  return lang == LANG_ZH_CN ? "UI 60fps 加速" : "UI 60fps Boost";
     if (!ml_strcmp(s, "螢幕校色"))       return lang == LANG_ZH_CN ? "屏幕校色" : "LCD Color Cal";
+    if (!ml_strcmp(s, "電影 10b 4:2:2")) return lang == LANG_ZH_CN ? "电影 10b 4:2:2" : "Cinema 10b 4:2:2";
+    if (!ml_strcmp(s, "安全復位還原"))   return lang == LANG_ZH_CN ? "安全复位还原" : "Safe Reset";
+    /* Cine422 submenu labels & options */
+    if (!ml_strcmp(s, "錄影模式"))       return lang == LANG_ZH_CN ? "录影模式" : "Video Mode";
+    if (!ml_strcmp(s, "6K超採1080 10b")) return lang == LANG_ZH_CN ? "6K超采1080 10b" : "6K->1080 10b";
+    if (!ml_strcmp(s, "4K高碼率 4:2:0")) return lang == LANG_ZH_CN ? "4K高码率 4:2:0" : "4K HighBit 420";
+    if (!ml_strcmp(s, "4K 碼率"))        return lang == LANG_ZH_CN ? "4K 码率" : "4K Bitrate";
+    if (!ml_strcmp(s, "原廠 100M"))      return lang == LANG_ZH_CN ? "原厂 100M" : "Stock 100M";
+    if (!ml_strcmp(s, "GOP 結構"))       return lang == LANG_ZH_CN ? "GOP 结构" : "GOP Structure";
+    if (!ml_strcmp(s, "短GOP無B幀"))     return lang == LANG_ZH_CN ? "短GOP无B帧" : "Short No-B";
+    if (!ml_strcmp(s, "短 GOP"))         return lang == LANG_ZH_CN ? "短 GOP" : "Short GOP";
+    if (!ml_strcmp(s, "原廠 GOP"))       return lang == LANG_ZH_CN ? "原厂 GOP" : "Stock GOP";
+    if (!ml_strcmp(s, "錄影銳化"))       return lang == LANG_ZH_CN ? "录影锐化" : "Debayer DCV";
+    if (!ml_strcmp(s, "柔和 50%"))       return lang == LANG_ZH_CN ? "柔和 50%" : "Soft 50%";
+    if (!ml_strcmp(s, "錄影降噪"))       return lang == LANG_ZH_CN ? "录影降噪" : "Movie NR";
+    if (!ml_strcmp(s, "關閉降噪"))       return lang == LANG_ZH_CN ? "关闭降噪" : "NR Off";
+    /* SafeReset popup options */
+    if (!ml_strcmp(s, "確認還原"))       return lang == LANG_ZH_CN ? "确认还原" : "Reset Now";
+    if (!ml_strcmp(s, "取消"))           return lang == LANG_ZH_CN ? "取消" : "Cancel";
     /* DisplayCal (VPH LCD 3x3 CCM) 5 radio options */
     if (!ml_strcmp(s, "Apple P3 去綠"))  return lang == LANG_ZH_CN ? "Apple P3 去绿" : "Apple P3";
     if (!ml_strcmp(s, "D65 標準中性"))   return lang == LANG_ZH_CN ? "D65 标准中性" : "D65 Neutral";

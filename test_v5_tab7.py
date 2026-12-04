@@ -32,6 +32,8 @@ class V5Tab7Tests(unittest.TestCase):
             "mods/shutter_sound.c",
             "mods/perf_fix.c",
             "mods/display_cal.c",
+            "mods/cine422.c",
+            "mods/safe_reset.c",
             "mods/rear_lcd_60fps.c",
             "mods/wifi_5ghz.c",
             "mods/mods_tab_look_qemu.c",
