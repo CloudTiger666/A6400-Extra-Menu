@@ -19,7 +19,7 @@
 
 ---
 
-## [V5.2.7 Universal] - 2026-12-03（長按 MENU 一鍵召喚透明 LUT ＋ 全管線 5 點 ISP 保活修復成片掉色 ＋ 半按快門自動鎖定）
+## [V5.2.7 Universal] - 2026-12-03（最後支持選單觸控版本 · 長按 MENU 一鍵召喚透明 LUT ＋ 全管線 5 點 ISP 保活 ＋ 半按快門自動鎖定）
 
 - **新增「長按 `MENU`（>= 0.55 秒鬆開）一鍵召喚原生透明 LUT 浮層」（實機驗證通過，0% CPU、零閃屏、2019/2021 雙版通用）**：
   - `core_qemu.c` 新增 `core_summon_lut()` 並導出至 `/tmp_bt/mods/lut_summon.ptr`（`magic='LSUM'`），冷開機免進 Tab 7 即可直接呼叫 `FilmSimLUT.mod` 開啟原生透明 `ViewCreativeStyle`（`@V01D`）。

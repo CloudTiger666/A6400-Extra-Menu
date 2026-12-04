@@ -20,6 +20,7 @@
 
 <p>
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下载 V5.3.0 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7（最后支持菜单触控版）</b></a> &nbsp;|&nbsp;
   <a href="#-内置-10-款胶片模拟全家福对比"><b>🎨 10 款胶片样片</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原厂色彩还原包</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安装与排错指南</b></a> &nbsp;|&nbsp;
@@ -137,7 +138,7 @@
 | 版本 | 重点里程碑与数据 |
 | :--- | :--- |
 | **V5.3.0 Universal（最新）**<br>`package=0041dbe4309cc1c8` | 纯净 8 模组 Tab 7（维持 Sony 原厂触控）：`UI 60fps 加速`、`DisplayCal` VPH 屏幕 5 档校色、V4.3 连拍三声快门（`180/95ms`）、自选 LUT 快捷键与 18 格 SD LUT、5 点全管线 ISP 保活、5GHz Wi-Fi、`屏幕 60fps`、`boot.guard`，2019/2021 通用。 |
-| **V5.2.6 – V5.2.7 Universal**<br>`package=ac3da60cc74f5cf1` | 长按 `MENU` 一键召唤透明 LUT、5 点全管线 ISP 保活与半按快门自动锁定、纯 RAM `5GHz Wi-Fi`、`屏幕 60fps` 与关机还原防 `CamShadow`。 |
+| **[V5.2.7 Universal](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal)（最后支持菜单触控版）**<br>`package=ac3da60cc74f5cf1` | **最后一个内置「菜单全触控（MTF2 v3）」的版本**；含长按 `MENU` 一键召唤透明 LUT、5 点全管线 ISP 保活与半按快门自动锁定、纯 RAM `5GHz Wi-Fi`、`屏幕 60fps` 与关机还原防 `CamShadow`。 |
 | **V4.3 SLEM (`hany`)**<br>`With Touch / With no Touch` + `Sound Lite` | 哈苏 2×2 田字格浮层菜单、SD 卡永久「套色相册」（16 槽位 RAM 秒开 + EXIF 自动转正）、双重曝光 1.7MP 防 OOM、开机包 `gzip` 瘦身 52%，并收录 Sound Lite 纯净快门音分支。 |
 | **V4.1 – V4.2.1 SLEM** | 100% 保留原厂回看相册（`▶`）＋ `240×160` 零闪屏实时预览、`12MP 超清`、双重曝光与原生 MENU 触控（MTF2）。 |
 | **V3.9 SSLF** | `picojpeg.c` 位等价倍速优化（无 NEON，`6MP decode_ms: 249 → 138 ms`）、多组 24 kHz Sony SDS 快门音、`--safe-serial` 与 A6100 支持。 |
