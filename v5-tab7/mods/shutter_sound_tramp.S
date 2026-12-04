@@ -17,7 +17,11 @@ ss_original_sound_check:
     mov r4, r1
     ldr r0, [r0, #4]
     ldr.w pc, [pc, #0]
+#ifdef TARGET_A6100
+    .word 0x05eb6c3d
+#else
     .word 0x05fafc3d
+#endif
 
 /* 2. Trampoline for EventManager::push @ libObj.so+0x842598 (2019) / +0x842528 (2021).
  * Original 12 bytes: 2de9f041 84b0 0446 02af 0846
@@ -33,7 +37,9 @@ ss_original_event_push:
     add r7, sp, #8
     mov r0, r1
     ldr.w pc, [pc, #0]
-#ifdef LIBOBJ_2021
+#ifdef TARGET_A6100
+    .word 0x064615a5
+#elif defined(LIBOBJ_2021)
     .word 0x0655a535
 #else
     .word 0x0655a5a5

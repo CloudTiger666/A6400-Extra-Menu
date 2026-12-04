@@ -5,10 +5,17 @@
 .syntax unified
 .thumb
 
+#ifdef TARGET_A6100
+#define BACKUP_READ_RESUME_VA   0x0407b213
+#define GET_MOUNT_ADAPTER_VA    0x153c2589
+#define GET_PANEL_OUT_DEV_VA    0x1551b351
+#define SET_EE_FPS_NO_ADP_VA    0x15519ed1
+#else
 #define BACKUP_READ_RESUME_VA   0x0401f213
 #define GET_MOUNT_ADAPTER_VA    0x15890fe1
 #define GET_PANEL_OUT_DEV_VA    0x159e9e21
 #define SET_EE_FPS_NO_ADP_VA    0x159e89a1
+#endif
 
 .balign 4
 .global rlcd_orig_backup_read
