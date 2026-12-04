@@ -19,10 +19,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.3.0 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下載 V5.4.2 最新版</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7（最後支持選單觸控版）</b></a> &nbsp;|&nbsp;
   <a href="#-內置-10-款膠片模擬全家福對比"><b>🎨 10 款膠片樣片</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安裝與排錯指南</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 贊助支持</b></a>
 </p>
@@ -42,12 +42,14 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 即時硬體 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系統 MENU 第 7 分頁模組與 SD LUT 包管理" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.3.0 Universal（Tab 7 原生 8 模組純淨版）</b>實機畫面：整合 <b>UI 60fps 選單流暢加速</b>、<b>VPH 機背螢幕 5 檔硬體校色</b>、<b>自選 LUT 快捷鍵（MENU / C1 / C2 / AEL）</b>、<b>SD 卡 18 格自訂 LUT</b> 與 <b>V4.3 連拍三聲快門</b>，並完全維持 Sony 原廠觸控對焦／回放體驗。</em>
+  <em>Sony ILCE-6400 <b>V5.4.2 Universal（Tab 7 原生 10 模組全能版）</b>實機畫面：新增 <b>電影 10b 4:2:2（6K超採1080 10-bit ＋ 4K 高碼率硬體自動連動防綠屏）</b>、<b>拔卡回原廠 ＋ SD <code>A6400_OFF</code> 急停開關</b>、<b>Tab 7 一鍵安全復位還原</b>，並整合 <b>UI 60fps 加速</b>、<b>VPH 螢幕 5 檔校色</b>、<b>自選 LUT 快捷鍵</b>、<b>SD 卡 18 格自訂 LUT</b> 與 <b>V4.3 連拍三聲快門</b>。</em>
 </p>
 
 ---
 
-## ✨ V5.3.0 Universal 核心亮點（`v5.3.0-universal`）
+## ✨ V5.4.2 Universal 核心亮點（`v5.4.2-universal`）
+
+> **V5.4.2 新增亮點**：新增 **`電影 10b 4:2:2`（`Cine422.mod`）** 4K/1080p 14B 硬體自動連動防綠屏（原廠切 `XAVC S HD 50M` 自動 6K 超採 1080p 10-bit 4:2:2 ~100Mbps，切 `XAVC S 4K` 自動乾淨 8-bit 4:2:0 + 100~240M/短 GOP/柔和銳化/關降噪，免切換 Tab 7 零綠屏）、**方案 A「拔卡回原廠 ＋ SD `A6400_OFF` 急停」**，以及 **`安全復位還原`（`SafeReset.mod`）**。
 
 <table>
   <tr>

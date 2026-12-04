@@ -19,10 +19,10 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.3.0</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download V5.4.2</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7 (Last Menu-Touch Version)</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>
@@ -36,12 +36,14 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.3.0 Universal (Clean 8-Module Tab 7 Edition)</b>: combines <b>UI 60fps Boost</b>, <b>VPH Rear LCD 5-Preset Color Calibration</b>, <b>customizable LUT Hotkeys (MENU / C1 / C2 / AEL)</b>, <b>18-Slot SD Custom LUTs</b>, and <b>V4.3 Continuous-Burst Shutter Sounds</b> — while keeping Sony's native touch AF/tracking/playback untouched.</em>
+  <em>Sony ILCE-6400 <b>V5.4.2 Universal (10-Module Tab 7 Edition)</b>: adds <b>Cine 10-bit 4:2:2 (6K-oversampled 1080p 10-bit + 4K high-bitrate hardware auto-link)</b>, <b>No-SD-Card Stock Boot & SD <code>A6400_OFF</code> Killswitch</b>, and <b>One-Click Safe Reset</b>, alongside <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, <b>Custom LUT Hotkeys</b>, <b>18-Slot SD LUTs</b>, and <b>V4.3 Burst Shutter Sounds</b>.</em>
 </p>
 
 ---
 
-## ✨ V5.3.0 Universal Highlights (`v5.3.0-universal`)
+## ✨ V5.4.2 Universal Highlights (`v5.4.2-universal`)
+
+> **What's New in V5.4.2**: Added **`Cine 10b 4:2:2` (`Cine422.mod`)** with 4K/1080p hardware auto-link (Sony `XAVC S HD 50M` → 6K-oversampled 1080p 10-bit 4:2:2 ~100 Mbps; Sony `XAVC S 4K` → clean zero-green-screen 8-bit 4:2:0 + 100–240 Mbps / Short GOP / Soft 50% / Movie NR OFF), **Option A No-SD Stock Boot + `A6400_OFF` SD killswitch**, and **`SafeReset.mod`**.
 
 <table>
   <tr>
