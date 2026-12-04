@@ -101,10 +101,15 @@
 
 | 套件版本 | 适用环境 | 说明与下载 |
 | :--- | :--- | :--- |
-| **V5.3.0 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.3.0.zip)** |
-| **V5.3.0 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.3.0.zip)** |
-| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.3.0-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **V5.4.2 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.2.zip)** |
+| **V5.4.2 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.2.zip)** |
+| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（独立浮层相册版）** | A6400 / A6100 / A6600 | 2×2 田字格浮层、1.7MP/6MP/12MP 套色相册与双重曝光 👉 **[前往历史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
+
+> [!WARNING]
+> **电脑兼容性提醒（华为电脑 / 鸿蒙系统）**：
+> - **不建议使用华为电脑（Windows 系统）部署**：安装时可能因未知原因出现连不上相机的情况（作者曾帮机友在华为 Windows 电脑给 A6100 安装 V4.3，排查长达 4 小时，最后靠 AI 重写专属部署脚本才搞定）；建议优先换用其他品牌 Windows / macOS / Linux 电脑进行部署。
+> - **华为鸿蒙系统电脑（HarmonyOS PC）完全不支持**，请勿使用。
 
 ---
 
