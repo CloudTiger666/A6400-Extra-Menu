@@ -205,5 +205,6 @@ sh v5-tab7/tools/build_tab7.sh
 ## 📜 授權與特別致謝
 
 - **授權條款**：本專案新增程式碼採 **[PolyForm Noncommercial 1.0.0](LICENSE)**（個人非商業使用完全免費，中文重點見 [授權說明](docs/授權說明.md)）；第三方 MIT / Public Domain 元件（`picojpeg`、`jpge` 等）聲明見 [THIRD_PARTY.md](THIRD_PARTY.md)。
-- **特別致謝**：感謝 **ASFC-CYJ**（α6100 實測與 `--safe-serial`）、**阿杰**（Windows 驅動、升級實戰筆記與 `V5.3.0` 2021 機身實測）、**子康**（α6600 實機驗證）、**杰**（α6400 Tab 7 實機點亮與 2021 `libObj.so` 偏移定位）、**杜**（多版本實機測試回饋）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（PR #15 永久 SD 套色相冊）、**links**（`V5.2.6–V5.3.0` 實機除錯與快捷鍵防衝突指南）、**Jovelo**（`V5.3.0` 多輪實機與連拍測試回饋）、**十一**、**2010**、**活死人**（實機點亮、螢幕校色與彈窗影片測試）以及所有社群貢獻者（完整名單見 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)）。
+- **代碼貢獻者**：感謝 **[晓风晨语 (@dawnwindyj)](https://github.com/dawnwindyj)**（[PR #25](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/25) Sony ILCE-6100 FW 1.00 Tab 7 全套 8 模組完整移植、長按快捷鍵防連發修復與 A6100 雙安裝包真機驗證）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（[PR #15](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/15) 永久 SD 套色相冊）。
+- **特別致謝**：感謝 **ASFC-CYJ**（α6100 實測與 `--safe-serial`）、**阿杰**（Windows 驅動、升級實戰筆記與 `V5.3.0` 2021 機身實測）、**子康**（α6600 實機驗證）、**杰**（α6400 Tab 7 實機點亮與 2021 `libObj.so` 偏移定位）、**杜**（多版本實機測試回饋）、**links**（`V5.2.6–V5.3.0` 實機除錯與快捷鍵防衝突指南）、**Jovelo**（`V5.3.0` 多輪實機與連拍測試回饋）、**十一**、**2010**、**活死人**（實機點亮、螢幕校色與彈窗影片測試）以及所有社群貢獻者（完整名單見 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)）。
 - Sony、Kodak、Fujifilm、CineStill 等商標僅用於描述相容性與色彩模擬風格，本專案與上述公司無官方關聯。
