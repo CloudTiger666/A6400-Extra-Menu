@@ -107,6 +107,8 @@
 | **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（独立浮层相册版）** | A6400 / A6100 / A6600 | 2×2 田字格浮层、1.7MP/6MP/12MP 套色相册与双重曝光 👉 **[前往历史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
+![安装方式一 Win-NoWSL 与 安装方式二 WSL2-OneClick 区别对比](docs/images/a6400-wsl2-vs-nowsl.png)
+
 > [!WARNING]
 > **电脑兼容性提醒（华为电脑 / 鸿蒙系统）**：
 > - **不建议使用华为电脑（Windows 系统）部署**：**不论所有版本（V4.x / V5.x）以及无论是免 WSL（Win-NoWSL）还是 WSL2 安装包**，在华为 Windows 电脑上均可能因未知原因出现连不上相机的情况（例如曾帮机友在华为 Windows 电脑给 A6100 安装 V4.3，排查长达 4 小时，最后靠 AI 重写专属部署脚本才搞定）；建议直接换用其他品牌 Windows / macOS / Linux 电脑进行部署。

@@ -107,6 +107,8 @@
 | **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（獨立浮層相冊版）** | A6400 / A6100 / A6600 | 2×2 田字格浮層、1.7MP/6MP/12MP 套色相冊與雙重曝光 👉 **[前往歷史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
+![安裝方式一 Win-NoWSL 與 安裝方式二 WSL2-OneClick 區別對比](docs/images/a6400-wsl2-vs-nowsl.png)
+
 > [!WARNING]
 > **電腦相容性提醒（華為電腦 / 鴻蒙系統）**：
 > - **不建議使用華為電腦（Windows 系統）部署**：**不論所有版本（V4.x / V5.x）以及無論是免 WSL（Win-NoWSL）還是 WSL2 安裝包**，在華為 Windows 電腦上均可能因未知原因出現連不上相機的狀況（例如曾協助機友在華為 Windows 電腦替 A6100 安裝 V4.3，排錯長達 4 小時，最後靠 AI 重新編寫專屬部署腳本才完成）；建議直接改用其他品牌 Windows / macOS / Linux 電腦進行部署。
