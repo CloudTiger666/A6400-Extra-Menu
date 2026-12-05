@@ -97,6 +97,7 @@
 | :--- | :--- | :--- |
 | **V5.4.2 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.2.zip)** |
 | **V5.4.2 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.2.zip)** |
+| **A6100 V5.3.0 Exclusive (2019 Batch Only)** | **ILCE-6100 FW 1.00 (2019 rev)** | 8-mod Tab 7 + SD Pull-to-Stop (credits `@dawnwindyj` PR #25; **2021 A6100 rev not yet supported; NOT for A6400**) 👉 **[A6100 Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.0-a6100)** |
 | **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM (Standalone Overlay)** | A6400 / A6100 / A6600 | 2×2 grid overlay, 1.7MP/6MP/12MP LUT Gallery & Double Exposure 👉 **[Browse Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 

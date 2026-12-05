@@ -103,6 +103,7 @@
 | :--- | :--- | :--- |
 | **V5.4.2 Universal（免 WSL 版）** | Windows 10 / 11（免裝 WSL） | 雙擊 `.bat` 一鍵安裝／回滾／診斷 👉 **[下載 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.2.zip)** |
 | **V5.4.2 Universal（WSL2 一鍵版）** | Windows 10 / 11（推薦 Win11） | 免改 Windows USB 驅動、刷完自動恢復讀卡機 👉 **[下載 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.2.zip)** |
+| **A6100 V5.3.0 專屬版（僅限 2019 批次）** | **ILCE-6100 FW 1.00（2019 批次）** | 8 模組 Tab 7 + 拔卡回原廠（感謝 `@dawnwindyj` PR #25；**2021 批次 A6100 暫不支援，A6400 勿刷**） 👉 **[前往 A6100 Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.0-a6100)** |
 | **原廠色彩一鍵還原補丁（15 KB）** | 免 WSL / WSL2 通用 | 若在開啟濾鏡下回滾導致色彩殘留，丟入安裝包資料夾一鍵清零並自毀 👉 **[下載還原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（獨立浮層相冊版）** | A6400 / A6100 / A6600 | 2×2 田字格浮層、1.7MP/6MP/12MP 套色相冊與雙重曝光 👉 **[前往歷史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
