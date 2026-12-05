@@ -643,8 +643,10 @@ static void tune_matrix9(const int16_t *stock9, const int16_t *sim9,
  */
 #ifdef TARGET_A6100
 static const struct isp_pa_set ISP_PROFILES[2] = {
-    { 0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6100u },
-    { 0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6100u },
+    /* Index 0 (profile=1): ILCE-6100 FW 1.00 2021-08-10 batch (libObj 20,864,228 B, verified) */
+    { 0x03e553b0u, 0x03e8f1d4u, 0x0444a254u, 0x0444a266u, 0x0444b178u, 0x0444a1aeu, 0x044acd37u, 0x6121u },
+    /* Index 1 (profile=2): ILCE-6100 FW 1.00 2019 batch (libObj 20,864,260 B, verified) */
+    { 0x03e3e8ccu, 0x03e786f0u, 0x0442d97cu, 0x0442d98eu, 0x0442e8a0u, 0x0442d8d6u, 0x04490039u, 0x6119u },
 };
 #else
 static const struct isp_pa_set ISP_PROFILES[2] = {

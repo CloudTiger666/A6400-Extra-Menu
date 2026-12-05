@@ -367,14 +367,9 @@ static int node_int_prop(Node *n, int32_t prop, int32_t *out) {
 static int mtl_present(void) {
     if (!core_libobj_ok) return 0;
     uint32_t base = REF_LIBOBJ_BASE + core_libobj_bias;
-#ifdef MLV2_TARGET_A6100
-    /* ILCE-6100 FW 1.00 libObj.so alcor hook at +0x79d526 */
-    return *(volatile uint32_t *)(base + 0x79d526u + 2u) == 0xf000f8dfu;
-#else
-    /* Check both ILCE-6400 FW 2.00 (2019 rev: +0x79d526) and FW 2.00 (2021 rev: +0x79d4b6). */
+    /* Check both 2019 rev (+0x79d526) and 2021 rev (+0x79d4b6) on A6400 & A6100. */
     return *(volatile uint32_t *)(base + 0x79d526u + 2u) == 0xf000f8dfu ||
            *(volatile uint32_t *)(base + 0x79d4b6u + 2u) == 0xf000f8dfu;
-#endif
 }
 
 static int node_resid_prop(Node *n, int32_t prop, uint32_t *out) {
@@ -1037,15 +1032,21 @@ static int post_menu_key(void) {
     uint32_t b = core_libobj_bias;
 #ifdef MLV2_TARGET_A6100
     uint32_t mgr = *(volatile uint32_t *)(REF_EVMGR_DIRECT + b);
+    uint32_t ev_shift = 0u;
+    uint32_t w21 = *(volatile uint32_t *)(REF_LIBOBJ_BASE + 0x00842528u + b);
+    uint32_t w19 = *(volatile uint32_t *)(REF_LIBOBJ_BASE + 0x00842598u + b);
+    if ((w21 == 0x41f0e92du || w21 == 0xf000f8dfu) && !(w19 == 0x41f0e92du || w19 == 0xf000f8dfu))
+        ev_shift = 0x70u;
 #else
     uint32_t slot = *(volatile uint32_t *)(REF_EVMGR_SLOT + b);
     uint32_t mgr = slot ? *(volatile uint32_t *)slot : 0u;
+    uint32_t ev_shift = 0u;
 #endif
     if (!mgr) return 0;
     void *ev = ((void *(*)(uint32_t))(REF_OP_NEW + b))(16u);
     if (!ev) return 0;
-    ((void (*)(void *, uint32_t, uint8_t, uint8_t))(REF_EV_CTOR + b))(ev, KEY_MENU_EVENT, 4u, 1u);
-    ((void (*)(uint32_t, void *, uint32_t))(REF_EVMGR_PUSH + b))(mgr, ev, 1u);
+    ((void (*)(void *, uint32_t, uint8_t, uint8_t))(REF_EV_CTOR - ev_shift + b))(ev, KEY_MENU_EVENT, 4u, 1u);
+    ((void (*)(uint32_t, void *, uint32_t))(REF_EVMGR_PUSH - ev_shift + b))(mgr, ev, 1u);
     return 1;
 }
 

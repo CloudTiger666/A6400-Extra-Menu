@@ -57,8 +57,9 @@
 #define HOOK_SET_ROOT         (REF_VIEW_BASE + 0x5acc0cu)
 #define HOOK_REFRESH          (REF_VIEW_BASE + 0x5ad038u)
 #define HOOK_OPEN_ITEM        (REF_VIEW_BASE + 0x5ad5fcu)
-#define RECT_TBL1_SLOT6       (REF_VIEW_BASE + 0x8039b4u)
-#define RECT_TBL2_SLOT6       (REF_VIEW_BASE + 0x803a34u)
+/* 2021-08-10 A6100 FW 1.00 (-0x30) & 2019 A6100 FW 1.00 (verified on real cameras) */
+#define RECT_TBL1_SLOT6       (REF_VIEW_BASE + 0x803984u)
+#define RECT_TBL2_SLOT6       (REF_VIEW_BASE + 0x803a04u)
 #define RECT_TBL1_SLOT6_FW200 (REF_VIEW_BASE + 0x8039b4u)
 #define RECT_TBL2_SLOT6_FW200 (REF_VIEW_BASE + 0x803a34u)
 #else

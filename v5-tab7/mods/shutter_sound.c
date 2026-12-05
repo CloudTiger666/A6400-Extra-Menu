@@ -35,9 +35,15 @@
 #define REPEAT_MS        95u
 
 #ifdef TARGET_A6100
-#define FN_BEEP_PLAY      (0x05c1f000u + 0x3f2cadu) /* A6100 libObj LkmBeepIF::beepPlay helper (Thumb) */
-#define FN_INFRA_INST     (0x05c1f000u + 0x860385u) /* A6100 libObj InfraInput::GetInstance (Thumb) */
-#define FN_INFRA_PHYKEY   (0x05c1f000u + 0x861019u) /* A6100 libObj InfraInput::GetPhyKeyStatusCache (Thumb) */
+#ifdef LIBOBJ_2021
+#define FN_BEEP_PLAY      (0x05c1f000u + 0x3f2c35u) /* A6100 libObj(2021) LkmBeepIF::beepPlay helper (Thumb) */
+#define FN_INFRA_INST     (0x05c1f000u + 0x860315u) /* A6100 libObj(2021) InfraInput::GetInstance (Thumb) */
+#define FN_INFRA_PHYKEY   (0x05c1f000u + 0x860fa9u) /* A6100 libObj(2021) InfraInput::GetPhyKeyStatusCache (Thumb) */
+#else
+#define FN_BEEP_PLAY      (0x05c1f000u + 0x3f2cadu) /* A6100 libObj(2019) LkmBeepIF::beepPlay helper (Thumb) */
+#define FN_INFRA_INST     (0x05c1f000u + 0x860385u) /* A6100 libObj(2019) InfraInput::GetInstance (Thumb) */
+#define FN_INFRA_PHYKEY   (0x05c1f000u + 0x861019u) /* A6100 libObj(2019) InfraInput::GetPhyKeyStatusCache (Thumb) */
+#endif
 #define FN_PTHREAD_CREATE (0x05c1f000u + 0x00101260u) /* A6100 libObj pthread_create@plt (ARM) */
 #define FN_PTHREAD_DETACH (0x05c1f000u + 0x000fecf4u) /* A6100 libObj pthread_detach@plt (ARM) */
 #else
