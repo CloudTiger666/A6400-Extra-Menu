@@ -103,6 +103,10 @@
 
 ![Method 1 Win-NoWSL vs Method 2 WSL2-OneClick Comparison](docs/images/a6400-wsl2-vs-nowsl.png)
 
+### ❓ Frequently Asked Questions (FAQ)
+
+![Sony A6400 / A6100 Extra-Menu FAQ](docs/images/a6400-faq.png)
+
 > [!WARNING]
 > **PC Compatibility Notice (Huawei PCs & HarmonyOS)**:
 > - **Huawei Windows PCs are NOT recommended for deployment**: **Across ALL versions (V4.x / V5.x) and BOTH Win-NoWSL and WSL2 installers**, Huawei Windows laptops may fail to connect to the camera for unknown reasons (e.g., troubleshooting V4.3 on an A6100 using a Huawei Windows laptop previously took ~4 hours and required a custom AI-generated deployment script). Please use another standard Windows / macOS / Linux PC instead.

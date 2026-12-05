@@ -42,6 +42,8 @@ APPROVED_IMAGES = {
         'f783d4e45486e625f1bdb28123c9ab5bd8de502e846bef78a2e0596910f0292e',
     'docs/images/a6400-wsl2-vs-nowsl.png':
         '99a9e22773d461136cac88fc4957539c2fa9ff2a99b40fb1f0712a5e974285e8',
+    'docs/images/a6400-faq.png':
+        'b565f989738f693116a6800c8a2fce34b8d0908bd0946bfdd8c85e4911ef4ac6',
 }
 FORBIDDEN_SUFFIXES = {
     '.elf', '.so', '.dylib', '.o', '.a', '.bin', '.dump', '.req',

@@ -109,6 +109,10 @@
 
 ![安装方式一 Win-NoWSL 与 安装方式二 WSL2-OneClick 区别对比](docs/images/a6400-wsl2-vs-nowsl.png)
 
+### ❓ 常见问题图集（FAQ）
+
+![Sony A6400 / A6100 Extra-Menu 常见问题图集](docs/images/a6400-faq.png)
+
 > [!WARNING]
 > **电脑兼容性提醒（华为电脑 / 鸿蒙系统）**：
 > - **不建议使用华为电脑（Windows 系统）部署**：**不论所有版本（V4.x / V5.x）以及无论是免 WSL（Win-NoWSL）还是 WSL2 安装包**，在华为 Windows 电脑上均可能因未知原因出现连不上相机的情况（例如曾帮机友在华为 Windows 电脑给 A6100 安装 V4.3，排查长达 4 小时，最后靠 AI 重写专属部署脚本才搞定）；建议直接换用其他品牌 Windows / macOS / Linux 电脑进行部署。
