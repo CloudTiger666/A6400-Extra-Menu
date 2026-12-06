@@ -20,11 +20,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download A6400 V5.4.2</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download A6400 V5.4.3</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><b>📷 A6100 V5.3.1 Universal (2019+2021 Upgraded)</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7 (Last Menu-Touch Version)</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-Video-and-Safety-Guide.en.md"><b>🎬 V5.4.2 Video & Safety Guide</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
@@ -43,14 +43,14 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.4.2 Universal (10-Module Tab 7 Edition)</b>: adds <b>Cine 10-bit 4:2:2 (6K-oversampled 1080p 10-bit + 4K high-bitrate hardware auto-link)</b>, <b>No-SD-Card Stock Boot & SD <code>A6400_OFF</code> Killswitch</b>, and <b>One-Click Safe Reset</b>, alongside <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, <b>Custom LUT Hotkeys</b>, <b>18-Slot SD LUTs</b>, and <b>V4.3 Burst Shutter Sounds</b>.</em>
+  <em>Sony ILCE-6400 <b>V5.4.3 Universal (10-Module Tab 7 Edition)</b>: fixes <b>Hold C1 / C2 LUT hotkey twin-event interruption</b> (credits <code>@Merlin218</code> PR #27) and keeps <b>LUT hotkeys & power-off restore alive when Shutter Sound is set to Stock</b>, alongside <b>Cine 10-bit 4:2:2 (6K-oversampled 1080p 10-bit + 4K high-bitrate hardware auto-link)</b>, <b>No-SD-Card Stock Boot & SD <code>A6400_OFF</code> Killswitch</b>, <b>One-Click Safe Reset</b>, <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, <b>18-Slot SD LUTs</b>, and <b>V4.3 Burst Shutter Sounds</b>.</em>
 </p>
 
 ---
 
-## ✨ V5.4.2 Universal Highlights (`v5.4.2-universal`)
+## ✨ V5.4.3 Universal Highlights (`v5.4.3-universal`)
 
-> **What's New in V5.4.2**: Added **`Cine 10b 4:2:2` (`Cine422.mod`)** with 4K/1080p hardware auto-link (Sony `XAVC S HD 50M` → 6K-oversampled 1080p 10-bit 4:2:2 ~100 Mbps; Sony `XAVC S 4K` → clean zero-green-screen 8-bit 4:2:0 + 100–240 Mbps / Short GOP / Soft 50% / Movie NR OFF), **Option A No-SD Stock Boot + `A6400_OFF` SD killswitch**, and **`SafeReset.mod`**.
+> **What's New in V5.4.3**: Merged `@Merlin218` ([PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27)) to fix **Hold `C1` / `C2` LUT hotkey** twin-event cancellation, and fixed **`Shutter Sound = Stock (原廠預設)`** so `ShutterSound.mod` stays loaded in passthrough mode (keeping LUT hotkeys & `KEY_POWER_OFF` auto-restore active); retains V5.4.2's **`Cine 10b 4:2:2` (`Cine422.mod`)** 4K/1080p hardware auto-link, **Option A No-SD Stock Boot + `A6400_OFF` SD killswitch**, and **`SafeReset.mod`**.
 
 <table>
   <tr>
@@ -96,15 +96,15 @@
 > **Required Camera Settings & LUT Hotkey Note**:
 > 1. **`Bluetooth Function = On`** (`Airplane Mode = Off`, **no phone pairing needed** — A6400 relies on the Bluetooth child process to trigger `/etc/ld.so.preload`).
 > 2. **`Touch Operation = On`**, USB Connection = **`Mass Storage`**, USB LUN Setting = **`Multi`**.
-> 3. **Using `C1` / `C2` / `AEL` as the LUT Hotkey**: first open Sony `MENU` → **`Custom Key (Shoot)`** and set your chosen button (`C1` / `C2` / `AEL`) to **`Not Set`**, so Sony's stock binding will not fire at the same time (not needed for the default **`Hold MENU`**).
+> 3. **⚠️ Important LUT Hotkey Rule**: **Whenever a button (`C1` / `C2` / `AEL`) is assigned as the LUT Hotkey, it MUST NOT have any camera function assigned in Sony `MENU` → `Custom Key (Shoot)` — set it to `Not Set`** (otherwise Sony's stock binding conflicts with the LUT summon; not needed for the default **`Hold MENU`**).
 > 4. After installing or rolling back: **Unplug USB → Power Off → Pull Battery for 10 seconds** → Power On.
 
 | Package | Platform | Download |
 | :--- | :--- | :--- |
-| **V5.4.2 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.2.zip)** |
-| **V5.4.2 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.2.zip)** |
+| **V5.4.3 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.3.zip)** |
+| **V5.4.3 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.3.zip)** |
 | **A6100 V5.3.1 Universal (2019 + 2021)** | **ILCE-6100 FW 1.00 (2019 & 2021 revs)** | 8-mod Tab 7 + auto-detect dual-batch + SD Pull-to-Stop (credits `@dawnwindyj` PR #25 & 2021 hardware recon; **NOT for A6400**) 👉 **[A6100 Universal Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)** |
-| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM (Standalone Overlay)** | A6400 / A6100 / A6600 | 2×2 grid overlay, 1.7MP/6MP/12MP LUT Gallery & Double Exposure 👉 **[Browse Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ![Method 1 Win-NoWSL vs Method 2 WSL2-OneClick Comparison](docs/images/a6400-wsl2-vs-nowsl.png)
@@ -202,6 +202,6 @@ This project is **100% free and open-source** with no paywalls. If it breathes n
 ## 📜 License & Acknowledgements
 
 - **License**: **[PolyForm Noncommercial 1.0.0](LICENSE)** (free for personal/non-commercial use). Third-party MIT / Public Domain components (`picojpeg`, `jpge`, etc.) are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
-- **Code Contributors**: **[晓风晨语 (@dawnwindyj)](https://github.com/dawnwindyj)** ([PR #25](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/25) full Sony ILCE-6100 FW 1.00 8-module Tab 7 port, long-press hotkey hold-event fix & A6100 dual-installer hardware verification), **[CloudTiger666 (Even)](https://github.com/CloudTiger666)** ([PR #15](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/15) persistent SD LUT Gallery).
+- **Code Contributors**: **[Merlin218 (@Merlin218)](https://github.com/Merlin218)** ([PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27) fixed Hold `C1`/`C2` LUT hotkey twin-event interruption & hardened hotkey state machine), **[晓风晨语 (@dawnwindyj)](https://github.com/dawnwindyj)** ([PR #25](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/25) full Sony ILCE-6100 FW 1.00 8-module Tab 7 port, long-press hotkey hold-event fix & A6100 dual-installer hardware verification), **[CloudTiger666 (Even)](https://github.com/CloudTiger666)** ([PR #15](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/15) persistent SD LUT Gallery).
 - **Special Thanks**: **ASFC-CYJ** (A6100 & `--safe-serial`), **阿杰** (Windows driver/upgrade guide & `V5.3.0` 2021 hardware testing), **子康** (A6600 verification), **杰** (A6400 Tab 7 testing & 2021 `libObj.so` offsets), **杜** (real-camera testing), **links** (`V5.2.6–V5.3.0` field debugging & hotkey conflict guide), **Jovelo** (`V5.3.0` multi-round real-camera & burst testing), **十一**, **2010**, **活死人** (real-camera boot, display calibration & UI video testing), and all contributors in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 - Sony, Kodak, Fujifilm, and CineStill are trademarks of their respective owners; this project is not affiliated with or endorsed by them.

@@ -1454,7 +1454,9 @@ static void popup_apply_option(Ctx *c, uint32_t opt_idx) {
     if (!is_popup_mod(m) || opt_idx >= m->sub_items[0].opt_count) return;
     uint32_t off_idx = m->sub_items[0].opt_count - 1u; /* last option = 原廠預設 (disable) */
     m->sub_vals[0] = (uint8_t)opt_idx;
-    if (opt_idx == off_idx) {
+    /* Keep popup mods WITH hooks (ShutterSound) enabled in passthrough mode when "原廠預設"
+     * is picked, so KEY_POWER_OFF restore & LUT hotkeys (ss_event_hook) stay alive! */
+    if (opt_idx == off_idx && m->hook_count == 0u) {
         if (m->enabled) toggle(m);
     } else {
         if (!m->enabled) {

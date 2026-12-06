@@ -20,11 +20,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下载 A6400 V5.4.2 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下载 A6400 V5.4.3 最新版</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><b>📷 A6100 V5.3.1 Universal（2019+2021 已升级）</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7（最后支持菜单触控版）</b></a> &nbsp;|&nbsp;
   <a href="#-内置-10-款胶片模拟全家福对比"><b>🎨 10 款胶片样片</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原厂色彩还原包</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原厂色彩还原包</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-录影与安全设置说明.zh-CN.md"><b>🎬 V5.4.2 录影与安全指南</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安装与排错指南</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 赞助支持</b></a>
@@ -49,14 +49,14 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 实时硬件 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系统 MENU 第 7 标签页模组与 SD LUT 包管理" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.4.2 Universal（Tab 7 原生 10 模组全能版）</b>实机画面：新增 <b>电影 10b 4:2:2（6K超采1080 10-bit ＋ 4K 高码率硬件自动联动防绿屏）</b>、<b>拔卡回原厂 ＋ SD <code>A6400_OFF</code> 急停开关</b>、<b>Tab 7 一键安全复位还原</b>，并整合 <b>UI 60fps 加速</b>、<b>VPH 屏幕 5 档校色</b>、<b>自选 LUT 快捷键</b>、<b>SD 卡 18 格自定义 LUT</b> 与 <b>V4.3 连拍三声快门</b>。</em>
+  <em>Sony ILCE-6400 <b>V5.4.3 Universal（Tab 7 原生 10 模组全能版）</b>实机画面：修复 <b>长按 C1 / C2 LUT 快捷键双事件打断</b>（感谢 <code>@Merlin218</code> PR #27）与 <b>快门声音切回「原厂默认」仍完整保留快捷键与关机还原</b>，并内置 <b>电影 10b 4:2:2（6K超采1080 10-bit ＋ 4K 高码率硬件自动联动防绿屏）</b>、<b>拔卡回原厂 ＋ SD <code>A6400_OFF</code> 急停开关</b>、<b>Tab 7 一键安全复位还原</b>、<b>UI 60fps 加速</b>、<b>VPH 屏幕 5 档校色</b>、<b>SD 卡 18 格自定义 LUT</b> 与 <b>V4.3 连拍三声快门</b>。</em>
 </p>
 
 ---
 
-## ✨ V5.4.2 Universal 核心亮点（`v5.4.2-universal`）
+## ✨ V5.4.3 Universal 核心亮点（`v5.4.3-universal`）
 
-> **V5.4.2 新增亮点**：新增 **`电影 10b 4:2:2`（`Cine422.mod`）** 4K/1080p 14B 硬件自动联动防绿屏（原厂切 `XAVC S HD 50M` 自动 6K 超采 1080p 10-bit 4:2:2 ~100Mbps，切 `XAVC S 4K` 自动干净 8-bit 4:2:0 + 100~240M/短 GOP/柔和锐化/关降噪，免切换 Tab 7 零绿屏）、**方案 A「拔卡回原厂 ＋ SD `A6400_OFF` 急停」**，以及 **`安全复位还原`（`SafeReset.mod`）**。
+> **V5.4.3 更新亮点**：合并 `@Merlin218`（[PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27)）修复 **`长按 C1 / C2` LUT 快捷键**被双事件打断的问题，并修复 **`快门声音 = 原厂默认` 时不再卸载按键与关机还原 Hook**（保留快捷键与关机自动还原）；延续 V5.4.2 **`电影 10b 4:2:2`（`Cine422.mod`）** 4K/1080p 14B 硬件自动联动防绿屏、**方案 A「拔卡回原厂 ＋ SD `A6400_OFF` 急停」** 与 **`安全复位还原`（`SafeReset.mod`）**。
 
 <table>
   <tr>
@@ -102,15 +102,15 @@
 > **开机自动加载与快捷键必看前提**：
 > 1. 相机 **「蓝牙功能 = 开」**（飞行模式 = 关，**无需配对手机**——A6400 须由开机蓝牙子进程触发 `/etc/ld.so.preload`）。
 > 2. 相机 **「触控操作 = 开」**，USB 连接设为 **「大容量存储」**、USB LUN 设为 **「多个」**。
-> 3. **改用 `C1` / `C2(删)` / `AEL` 作为 LUT 快捷键时**：请先到相机原厂菜单 → **`自定义键 (拍摄)`** 将该按键原本绑定的功能清空设为 **「未设置」**，否则会同时触发系统原功能与 LUT 浮层（默认 **`长按 MENU`** 无需清空自定义键）。
+> 3. **⚠️ LUT 快捷键重要规则（必看）**：**当某个按键（`C1` / `C2(删)` / `AEL`）设置为 LUT 快捷键时，该按键在相机原厂菜单 → `自定义键 (拍摄)` 内不可设置任何系统功能，必须设为「未设置」**，否则会同时触发系统原功能或导致快捷键异常（默认 **`长按 MENU`** 无需清空自定义键）。
 > 4. 安装或回滚完成后，务必 **拔除 USB 线 → 关机 → 拔电池等待 10 秒** 再开机生效。
 
 | 套件版本 | 适用环境 | 说明与下载 |
 | :--- | :--- | :--- |
-| **V5.4.2 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.2.zip)** |
-| **V5.4.2 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.2.zip)** |
+| **V5.4.3 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.3.zip)** |
+| **V5.4.3 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.3.zip)** |
 | **A6100 V5.3.1 Universal（2019 + 2021 通用）** | **ILCE-6100 FW 1.00（2019 & 2021 双批次）** | 8 模组 Tab 7 + 双批次自动识别 + 拔卡回原厂（感谢 `@dawnwindyj` PR #25 与 2021 实机采集；**A6400 勿刷**） 👉 **[前往 A6100 Universal Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)** |
-| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.2-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（独立浮层相册版）** | A6400 / A6100 / A6600 | 2×2 田字格浮层、1.7MP/6MP/12MP 套色相册与双重曝光 👉 **[前往历史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ![安装方式一 Win-NoWSL 与 安装方式二 WSL2-OneClick 区别对比](docs/images/a6400-wsl2-vs-nowsl.png)
@@ -217,6 +217,6 @@ sh v5-tab7/tools/build_tab7.sh
 ## 📜 授权与特别致谢
 
 - **授权条款**：本项目新增代码采用 **[PolyForm Noncommercial 1.0.0](LICENSE)**（个人非商业使用完全免费，中文重点见 [授权说明](docs/授權說明.md)）；第三方 MIT / Public Domain 组件（`picojpeg`、`jpge` 等）声明见 [THIRD_PARTY.md](THIRD_PARTY.md)。
-- **代码贡献者**：感谢 **[晓风晨语 (@dawnwindyj)](https://github.com/dawnwindyj)**（[PR #25](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/25) Sony ILCE-6100 FW 1.00 Tab 7 全套 8 模组完整移植、长按快捷键防连发修复与 A6100 双安装包真机验证）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（[PR #15](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/15) 永久 SD 套色相册）。
+- **代码贡献者**：感谢 **[Merlin218 (@Merlin218)](https://github.com/Merlin218)**（[PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27) 修复长按 `C1`/`C2` LUT 快捷键双事件打断与状态机加固）、**[晓风晨语 (@dawnwindyj)](https://github.com/dawnwindyj)**（[PR #25](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/25) Sony ILCE-6100 FW 1.00 Tab 7 全套 8 模组完整移植、长按快捷键防连发修复与 A6100 双安装包真机验证）、**[CloudTiger666 (Even)](https://github.com/CloudTiger666)**（[PR #15](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/15) 永久 SD 套色相册）。
 - **特别致谢**：感谢 **ASFC-CYJ**（α6100 实测与 `--safe-serial`）、**阿杰**（Windows 驱动、升级实战笔记与 `V5.3.0` 2021 机身实测）、**子康**（α6600 实机验证）、**杰**（α6400 Tab 7 实机点亮与 2021 `libObj.so` 偏移定位）、**杜**（多版本实机测试反馈）、**links**（`V5.2.6–V5.3.0` 实机排错与快捷键防冲突指南）、**Jovelo**（`V5.3.0` 多轮实机与连拍测试反馈）、**十一**、**2010**、**活死人**（实机点亮、屏幕校色与弹窗视频测试）以及所有社区贡献者（完整名单见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)）。
 - Sony、Kodak、Fujifilm、CineStill 等商标仅用于描述兼容性与色彩模拟风格，本项目与上述公司无官方关联。
