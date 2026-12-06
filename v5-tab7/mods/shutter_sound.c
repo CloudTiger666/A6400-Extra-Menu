@@ -302,9 +302,9 @@ static void maybe_restore_lut_on_poweroff(void) {
 #define KEY_AEL_PRESS     0x15010132u
 #define KEY_AEL_RELEASE   0x15010131u
 
-__attribute__((section(".data"), used)) static volatile uint32_t ss_hk_down_ms  = 0u;
-__attribute__((section(".data"), used)) static volatile uint32_t ss_hk_down_key = 0u;
-__attribute__((section(".data"), used)) static volatile uint8_t  ss_summon_lock = 0u;
+__attribute__((section(".data"), used)) static volatile uint32_t ss_hk_down_ms    = 0u;
+__attribute__((section(".data"), used)) static volatile uint32_t ss_hk_down_group = 0u;
+__attribute__((section(".data"), used)) static volatile uint8_t  ss_summon_lock   = 0u;
 
 static uint32_t ss_now_ms(void) {
     struct { long tv_sec; long tv_nsec; } ts = { 0, 0 };
@@ -339,22 +339,35 @@ static uint8_t read_lut_hotkey_mode(void) {
     return 0u;
 }
 
+/* Group physical + logical twin event IDs emitted by a single button press/release
+ * (e.g. A6400 C1 emits 0x150102b2 + 0x15010322 on press, and 0x150102b1 + 0x15010321 on release).
+ * Returns: 1=MENU, 2=C1, 3=C2/Del, 4=AEL, 0=none. */
+static uint32_t hk_group(uint32_t id) {
+    uint32_t base = id & 0xfffffff0u;
+    if (base == (KEY_MENU_PRESS & 0xfffffff0u)) return 1u;
+    if (base == (KEY_C1_PRESS & 0xfffffff0u) ||
+        base == (KEY_C1B_PRESS & 0xfffffff0u) ||
+        base == (KEY_C1C_PRESS & 0xfffffff0u)) return 2u;
+    if (base == (KEY_C2DEL_PRESS & 0xfffffff0u) ||
+        base == (KEY_C2B_PRESS & 0xfffffff0u)) return 3u;
+    if (base == (KEY_AEL_PRESS & 0xfffffff0u)) return 4u;
+    return 0u;
+}
+
 static int is_hk_press(uint32_t id) {
-    return (id == KEY_MENU_PRESS || id == KEY_C1_PRESS || id == KEY_C1B_PRESS ||
-            id == KEY_C1C_PRESS || id == KEY_C2DEL_PRESS || id == KEY_C2B_PRESS || id == KEY_AEL_PRESS);
+    return ((id & 0xfu) == 2u) && (hk_group(id) != 0u);
 }
 
 static int is_hk_release(uint32_t id) {
-    return (id == KEY_MENU_RELEASE || id == KEY_C1_RELEASE || id == KEY_C1B_RELEASE ||
-            id == KEY_C1C_RELEASE || id == KEY_C2DEL_RELEASE || id == KEY_C2B_RELEASE || id == KEY_AEL_RELEASE);
+    return ((id & 0xfu) == 1u) && (hk_group(id) != 0u);
 }
 
-static int hk_matches_mode(uint32_t rel_id, uint8_t mode) {
-    if (mode == 0u) return (rel_id == KEY_MENU_RELEASE);
-    if (mode == 1u) return (rel_id == KEY_C1_RELEASE || rel_id == KEY_C1B_RELEASE || rel_id == KEY_C1C_RELEASE);
-    if (mode == 2u) return (rel_id == KEY_C2DEL_RELEASE || rel_id == KEY_C2B_RELEASE);
-    if (mode == 3u) return (rel_id == KEY_AEL_RELEASE);
-    return 0; /* mode 4 = disabled */
+static int hk_matches_mode(uint32_t group, uint8_t mode) {
+    if (mode == 0u) return group == 1u; /* Hold MENU */
+    if (mode == 1u) return group == 2u; /* Hold C1 */
+    if (mode == 2u) return group == 3u; /* Hold C2/Del */
+    if (mode == 3u) return group == 4u; /* Hold AEL */
+    return 0;                           /* mode 4 = disabled */
 }
 
 static void maybe_summon_lut(void) {
@@ -381,31 +394,37 @@ uint32_t ss_event_hook(void *mgr, void *ev, uint32_t notify) {
     if (id == 0x15010012u /* KEY_POWER_OFF */) {
         maybe_restore_lut_on_poweroff();
     } else if (is_hk_press(id)) {
-        if (__atomic_load_n(&ss_hk_down_ms, __ATOMIC_ACQUIRE) == 0u) {
-            __atomic_store_n(&ss_hk_down_key, id, __ATOMIC_RELEASE);
-            __atomic_store_n(&ss_hk_down_ms, ss_now_ms(), __ATOMIC_RELEASE);
-        }
-    } else if (!is_hk_release(id) &&
-               ((id & 0xffff000fu) == 0x15010002u || (id & 0xffff000fu) == 0x15010001u)) {
-        /* Cancel pending long-press only when a DIFFERENT physical key press/release arrives;
-         * ignore same-key hold/repeat (0x...4) and Sony UI/status notifications (0x...0/0x...c). */
+        uint32_t g = hk_group(id);
+        uint32_t now = ss_now_ms();
         uint32_t t0 = __atomic_load_n(&ss_hk_down_ms, __ATOMIC_ACQUIRE);
-        uint32_t k0 = __atomic_load_n(&ss_hk_down_key, __ATOMIC_ACQUIRE);
-        if (t0 != 0u && (id & 0xfffffff0u) != (k0 & 0xfffffff0u)) {
+        uint32_t g0 = __atomic_load_n(&ss_hk_down_group, __ATOMIC_ACQUIRE);
+        /* Accept a fresh press if idle, stale (>5.5s), or a different hotkey group.
+         * Twin press events from the same physical button share the same group and keep t0. */
+        if (t0 == 0u || (now - t0) > 5500u || g0 != g) {
+            __atomic_store_n(&ss_hk_down_group, g, __ATOMIC_RELEASE);
+            __atomic_store_n(&ss_hk_down_ms, now, __ATOMIC_RELEASE);
+        }
+    } else if (!is_hk_release(id) && (id & 0xffff000fu) == 0x15010002u) {
+        /* Cancel pending long-press only when a DIFFERENT non-hotkey physical button is PRESSED;
+         * ignore trailing key-release (0x...1), repeat (0x...4), and status events. */
+        if (__atomic_load_n(&ss_hk_down_ms, __ATOMIC_ACQUIRE) != 0u) {
             __atomic_store_n(&ss_hk_down_ms, 0u, __ATOMIC_RELEASE);
         }
     }
     uint32_t ret = ss_original_event_push(mgr, ev, notify);
     if (is_hk_release(id)) {
-        uint32_t t0 = __atomic_exchange_n(&ss_hk_down_ms, 0u, __ATOMIC_SEQ_CST);
-        uint32_t k0 = __atomic_load_n(&ss_hk_down_key, __ATOMIC_ACQUIRE);
-        if (t0 != 0u && (k0 & 0xfffffff0u) == (id & 0xfffffff0u)) {
-            uint32_t dt = ss_now_ms() - t0;
-            uint32_t min_ms = (id == KEY_MENU_RELEASE) ? 550u : 450u;
-            if (dt >= min_ms && dt <= 5000u) {
-                uint8_t mode = read_lut_hotkey_mode();
-                if (hk_matches_mode(id, mode)) {
-                    maybe_summon_lut();
+        uint32_t g = hk_group(id);
+        uint32_t g0 = __atomic_load_n(&ss_hk_down_group, __ATOMIC_ACQUIRE);
+        if (g0 == g) {
+            uint32_t t0 = __atomic_exchange_n(&ss_hk_down_ms, 0u, __ATOMIC_SEQ_CST);
+            if (t0 != 0u) {
+                uint32_t dt = ss_now_ms() - t0;
+                uint32_t min_ms = (g == 1u) ? 550u : (g == 2u) ? 200u : 300u;
+                if (dt >= min_ms && dt <= 5000u) {
+                    uint8_t mode = read_lut_hotkey_mode();
+                    if (hk_matches_mode(g, mode)) {
+                        maybe_summon_lut();
+                    }
                 }
             }
         }
