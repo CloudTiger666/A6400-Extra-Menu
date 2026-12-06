@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Target-ILCE--6400%20FW%202.00%20(2019%2F2021)-0ea5e9?style=flat-square" alt="Target A6400" />
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><img src="https://img.shields.io/badge/A6100%20Upgraded-V5.3.1%20Universal%20(2019%2F2021)-14b8a6?style=flat-square" alt="A6100 V5.3.1 Universal" /></a>
   <img src="https://img.shields.io/badge/Mode-100%25%20RAM--Only%20Safe-10b981?style=flat-square" alt="RAM-Only" />
+  <a href="#-community-qq-group"><img src="https://img.shields.io/badge/QQ%20Group-297205822-12b7f5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ Group 297205822" /></a>
   <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/github/sponsors/PCIEARIA?label=Sponsor&logo=githubsponsors&color=ea4aaa&style=flat-square" alt="GitHub Sponsors" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-6366f1?style=flat-square" alt="License" /></a>
 </p>
@@ -27,6 +28,7 @@
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-Video-and-Safety-Guide.en.md"><b>🎬 V5.4.2 Video & Safety Guide</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
+  <a href="#-community-qq-group"><b>💬 QQ Group</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>
 
@@ -181,6 +183,15 @@ python3 tools/check_public_tree.py
 # Reproducibly build V5.3.0 Tab 7 from source (requires Python 3.10+ & zig / pip install ziglang)
 sh v5-tab7/tools/build_tab7.sh
 ```
+
+---
+
+## 💬 Community (QQ Group)
+
+Join our official QQ community group to share film samples, custom `.cube` LUTs, test feedback, and installation help:
+
+- **QQ Group**: `297205822`
+- **Passcode**: `PCIE0701`
 
 ---
 

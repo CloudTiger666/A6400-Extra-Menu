@@ -11,6 +11,7 @@
   <img src="https://img.shields.io/badge/Target-ILCE--6400%20FW%202.00%20(2019%2F2021)-0ea5e9?style=flat-square" alt="Target A6400" />
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><img src="https://img.shields.io/badge/A6100%20Upgraded-V5.3.1%20Universal%20(2019%2F2021)-14b8a6?style=flat-square" alt="A6100 V5.3.1 Universal" /></a>
   <img src="https://img.shields.io/badge/Mode-100%25%20RAM--Only%20Safe-10b981?style=flat-square" alt="RAM-Only" />
+  <a href="#-社群交流群"><img src="https://img.shields.io/badge/QQ%20%E4%BA%A4%E6%B5%81%E7%BE%A4-297205822-12b7f5?style=flat-square&logo=tencentqq&logoColor=white" alt="QQ 交流群 297205822" /></a>
   <a href="https://github.com/sponsors/PCIEARIA"><img src="https://img.shields.io/github/sponsors/PCIEARIA?label=Sponsor&logo=githubsponsors&color=ea4aaa&style=flat-square" alt="GitHub Sponsors" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-6366f1?style=flat-square" alt="License" /></a>
 </p>
@@ -27,6 +28,7 @@
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-錄影與安全設定說明.md"><b>🎬 V5.4.2 錄影與安全指南</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安裝與排錯指南</b></a> &nbsp;|&nbsp;
+  <a href="#-社群交流群"><b>💬 QQ 交流群</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 贊助支持</b></a>
 </p>
 
@@ -196,6 +198,15 @@ python3 tools/check_public_tree.py
 # 從源碼完整重現編譯 V5.3.0 Tab 7（需 Python 3.10+ 與 zig / pip install ziglang）
 sh v5-tab7/tools/build_tab7.sh
 ```
+
+---
+
+## 💬 社群交流群
+
+歡迎加入官方 QQ 交流群，分享膠片樣片、交流自訂 `.cube` LUT、回報測試進度與安裝排錯：
+
+- **QQ 交流群號**：`297205822`
+- **入群密碼（驗證問題答案）**：`PCIE0701`
 
 ---
 
