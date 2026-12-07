@@ -27,12 +27,16 @@
   <a href="#-內置-10-款膠片模擬全家福對比"><b>🎨 10 款膠片樣片</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原廠色彩還原包</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-錄影與安全設定說明.md"><b>🎬 V5.4.2 錄影與安全指南</b></a> &nbsp;|&nbsp;
+  <a href="skills/macos-install/SKILL.md"><b>🍎 macOS AI 一鍵刷機 Skill</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安裝與排錯指南</b></a> &nbsp;|&nbsp;
   <a href="#-社群交流群"><b>💬 QQ 交流群</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ 贊助支持</b></a>
 </p>
 
 </div>
+
+> [!TIP]
+> **🍎 macOS 用戶免 Windows / 免 WSL2**：直接把 [`skills/macos-install/SKILL.md`](skills/macos-install/SKILL.md) 連結丟給你的 AI（Claude Code / Antigravity / Cursor / Codex / Hermes 等），讓 AI 幫你全自動拉取最新 Release、裝 `libusb`、卸載相機卷並完成刷機與 `--diag` 驗收（macOS 實機路徑致謝 `@wenxixixi-miao`）。
 
 > [!TIP]
 > **🎉 Sony α6100（ILCE-6100 FW 1.00）支援版本已正式升級至 [`V5.3.1-Universal`](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)！**

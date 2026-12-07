@@ -27,12 +27,16 @@
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-Video-and-Safety-Guide.en.md"><b>🎬 V5.4.2 Video & Safety Guide</b></a> &nbsp;|&nbsp;
+  <a href="skills/macos-install/SKILL.md"><b>🍎 macOS AI Installer Skill</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
   <a href="#-community-qq-group"><b>💬 QQ Group</b></a> &nbsp;|&nbsp;
   <a href="SPONSOR.md"><b>☕ Sponsor</b></a>
 </p>
 
 </div>
+
+> [!TIP]
+> **🍎 macOS Users (No Windows / No WSL2)**: Hand [`skills/macos-install/SKILL.md`](skills/macos-install/SKILL.md) directly to your AI coding agent (Claude Code, Antigravity, Cursor, Codex, Hermes, etc.) to auto-fetch the latest release, install `libusb`, unmount Sony volumes, flash your camera, and verify `--diag` (macOS hardware path credited to `@wenxixixi-miao`).
 
 > [!TIP]
 > **🎉 Sony α6100 (ILCE-6100 FW 1.00) support has been upgraded to [`V5.3.1-Universal`](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)!**
