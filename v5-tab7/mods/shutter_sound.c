@@ -531,23 +531,34 @@ static void *ss_burst_worker(void *arg) {
     return (void *)0;
 }
 
-static void stop_worker_sync(void) {
+static int stop_worker_sync(void) {
     volatile struct ss_state *s = SS;
-    if (!__atomic_load_n(&s->worker_started, __ATOMIC_ACQUIRE)) return;
+    if (!__atomic_load_n(&s->worker_started, __ATOMIC_ACQUIRE)) return 1;
     __atomic_store_n(&s->stop_worker, 1u, __ATOMIC_RELEASE);
     for (int i = 0; i < 60; i++) {
         if (!__atomic_load_n(&s->worker_alive, __ATOMIC_ACQUIRE)) break;
         ss_msleep(5u);
     }
+    if (__atomic_load_n(&s->worker_alive, __ATOMIC_ACQUIRE)) {
+        /* Preserve stop_worker=1 & worker_started=1 until the worker actually exits. */
+        return 0;
+    }
     ss_msleep(5u);
     __atomic_store_n(&s->worker_started, 0u, __ATOMIC_RELEASE);
     __atomic_store_n(&s->stop_worker, 0u, __ATOMIC_RELEASE);
+    return 1;
 }
 
-static void ensure_worker(void) {
+static int ensure_worker(void) {
     volatile struct ss_state *s = SS;
-    if (__atomic_load_n(&s->worker_started, __ATOMIC_ACQUIRE)) return;
-    if (__sync_lock_test_and_set(&s->worker_started, 1u)) return;
+    if (__atomic_load_n(&s->worker_started, __ATOMIC_ACQUIRE)) {
+        if (__atomic_load_n(&s->worker_alive, __ATOMIC_ACQUIRE)) {
+            return __atomic_load_n(&s->stop_worker, __ATOMIC_ACQUIRE) ? 0 : 1;
+        }
+        __atomic_store_n(&s->stop_worker, 0u, __ATOMIC_RELEASE);
+        __atomic_store_n(&s->worker_started, 0u, __ATOMIC_RELEASE);
+    }
+    if (__sync_lock_test_and_set(&s->worker_started, 1u)) return 0;
     __atomic_store_n(&s->stop_worker, 0u, __ATOMIC_RELEASE);
     __atomic_store_n(&s->worker_alive, 1u, __ATOMIC_RELEASE);
     typedef int (*pt_create_fn)(uint32_t *, void *, void *(*)(void *), void *);
@@ -555,10 +566,11 @@ static void ensure_worker(void) {
     uint32_t tid = 0u;
     if (((pt_create_fn)FN_PTHREAD_CREATE)(&tid, (void *)0, ss_burst_worker, (void *)0) == 0) {
         ((pt_detach_fn)FN_PTHREAD_DETACH)(tid);
-    } else {
-        __atomic_store_n(&s->worker_alive, 0u, __ATOMIC_RELEASE);
-        __atomic_store_n(&s->worker_started, 0u, __ATOMIC_RELEASE);
+        return 1;
     }
+    __atomic_store_n(&s->worker_alive, 0u, __ATOMIC_RELEASE);
+    __atomic_store_n(&s->worker_started, 0u, __ATOMIC_RELEASE);
+    return 0;
 }
 
 static void save_persist_sound(uint8_t idx) {

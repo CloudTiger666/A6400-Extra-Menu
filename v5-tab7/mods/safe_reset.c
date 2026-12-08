@@ -73,6 +73,15 @@ static const struct isp_pa_set PA_2019 = {
     0x03e3e6ccu, 0x03e784f0u, 0x0442d968u, 0x0442d97au, 0x0442e88cu, 0x0442d8c2u, 0x04490025u, 2019u
 };
 
+#ifdef HOST_TEST
+long host_sc3(long n, long a, long b, long c);
+long host_sc6(long n, long a, long b, long c, long d, long e, long f);
+static long sc3(long n, long a, long b, long c) { return host_sc3(n, a, b, c); }
+static long sc6(long n, long a, long b, long c, long d, long e, long f) {
+    return host_sc6(n, a, b, c, d, e, f);
+}
+#define SR_DSB() __sync_synchronize()
+#else
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;
     register long r7 __asm__("r7") = n;
@@ -87,6 +96,8 @@ static long sc6(long n, long a, long b, long c, long d, long e, long f) {
     __asm__ volatile("svc #0" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r5), "r"(r7) : "memory");
     return r0;
 }
+#define SR_DSB() __asm__ volatile("dsb" ::: "memory")
+#endif
 
 static int read_cb_ptr(const char *path, uint32_t want_magic, uint32_t *out_fn) {
     int fd = (int)sc3(5, (long)path, 0, 0);
@@ -143,7 +154,7 @@ static int write_table(int fd, uint32_t pa, int n, int sz, const void *src) {
         const uint8_t *s8 = (const uint8_t *)src;
         for (int i = 0; i < n; i++) dst[i] = s8[i];
     }
-    __asm__ volatile("dsb" ::: "memory");
+    SR_DSB();
     sc3(91, m, 4096, 0);
     return 1;
 }
@@ -156,54 +167,71 @@ static int restore_stock_isp(int fd) {
     else return 0;
 
     if (!verify_fc_page(fd, pa->fc_gamma_pa)) return 0;
-    write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
-    write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
-    write_table(fd, pa->color_a0_pa, 9, 2, COLOR_A0_STOCK);
-    write_table(fd, pa->color_a1_pa, 9, 2, COLOR_A1_STOCK);
-    write_table(fd, pa->color_b2_pa, 9, 2, COLOR_B2_STOCK);
+    int ok = 1;
+    ok &= write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
+    ok &= write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
+    ok &= write_table(fd, pa->color_a0_pa, 9, 2, COLOR_A0_STOCK);
+    ok &= write_table(fd, pa->color_a1_pa, 9, 2, COLOR_A1_STOCK);
+    ok &= write_table(fd, pa->color_b2_pa, 9, 2, COLOR_B2_STOCK);
 
     uint16_t cc_off = 0xffffu;
-    write_table(fd, pa->cc_tuning_pa, 1, 2, &cc_off);
+    ok &= write_table(fd, pa->cc_tuning_pa, 1, 2, &cc_off);
 
     uint32_t base = pa->refadr0_pa & ~0xfffu, off = pa->refadr0_pa & 0xfffu;
     long m = sc6(192, 0, 8192, 3, 1, fd, (long)(base >> 12));
     if ((uint32_t)m < 0xfffff000u && m != 0) {
         volatile uint8_t *dst = (volatile uint8_t *)(m + off);
         for (int i = 0; i < 1215; i++) dst[i] = 0u;
-        __asm__ volatile("dsb" ::: "memory");
+        SR_DSB();
         sc3(91, m, 8192, 0);
+    } else {
+        ok = 0;
     }
-    return 1;
+    return ok;
 }
 
+/* Returns: 1 = restored & verified, 0 = failed, 2 = N/A (no VPH snapshot present). */
 static int restore_vph_snap(int fd) {
     int sfd = (int)sc3(5, (long)"/tmp_bt/mods/vph_stock.bin", 0, 0);
-    if (sfd < 0) return 0;
+    if (sfd < 0) return 2;
     uint32_t rec[7];
     long r = sc3(3, sfd, (long)rec, (long)sizeof(rec));
     sc3(6, sfd, 0, 0);
     if (r != (long)sizeof(rec) || rec[0] != STOCK_SNAP_MAGIC) return 0;
+    if (fd < 0) return 0;
     long m = sc6(192, 0, 4096, 3, 1, fd, (long)(VPH_CCM_PAGE_PA >> 12));
     if ((uint32_t)m >= 0xfffff000u || m == 0) return 0;
     volatile uint32_t *reg = (volatile uint32_t *)(m + VPH_CCM_OFF);
+    int ok = 0;
     if (reg[0] != 0xffffffffu || reg[5] != 0xffffffffu) {
         for (int i = 0; i < 6; i++) reg[i] = rec[i + 1];
-        __asm__ volatile("dsb" ::: "memory");
+        SR_DSB();
+        ok = (reg[0] == rec[1] && (reg[5] & 1u) == (rec[6] & 1u)) ? 1 : 0;
     }
     sc3(91, m, 4096, 0);
-    return 1;
+    return ok;
 }
 
-static void write_reset_log(int cine_ok, int dcal_ok, int isp_ok, int cfg_cnt) {
-    char b[96];
+/* Per-field codes: 1 = ok, 0 = fail, 2 = not applicable (inactive/no snapshot). */
+static void write_reset_log(int cine_st, int vph_st, int isp_st, int lcb_st, int cfg_cnt) {
+    char b[112];
     int n = 0;
-    const char *p = "SAFE_RESET_OK cine=";
+    const char *p;
+    if (isp_st == 1 && vph_st != 0) {
+        p = "SAFE_RESET_OK cine=";
+    } else if (isp_st == 1 || vph_st == 1 || cine_st == 1 || lcb_st == 1 || cfg_cnt > 0) {
+        p = "SAFE_RESET_PARTIAL cine=";
+    } else {
+        p = "SAFE_RESET_FAIL cine=";
+    }
     while (*p) b[n++] = *p++;
-    b[n++] = (char)('0' + (cine_ok ? 1 : 0));
+    b[n++] = (char)('0' + (cine_st & 3));
     p = " vph="; while (*p) b[n++] = *p++;
-    b[n++] = (char)('0' + (dcal_ok ? 1 : 0));
+    b[n++] = (char)('0' + (vph_st & 3));
     p = " isp="; while (*p) b[n++] = *p++;
-    b[n++] = (char)('0' + (isp_ok ? 1 : 0));
+    b[n++] = (char)('0' + (isp_st & 3));
+    p = " lcb="; while (*p) b[n++] = *p++;
+    b[n++] = (char)('0' + (lcb_st & 3));
     p = " rm="; while (*p) b[n++] = *p++;
     int tens = 0, rem = cfg_cnt;
     if (rem < 0) rem = 0;
@@ -230,13 +258,13 @@ void safe_reset_cfg(int reason) {
     (void)reason;
     if (SR->cfg_opt != 0u) return; /* 1 = Cancel */
 
-    int cine_ok = 0, dcal_ok = 0, isp_ok = 0, cfg_cnt = 0;
+    int cine_st = 2, dcal_cb = 0, vph_st = 2, lcb_st = 2, isp_st = 0, cfg_cnt = 0;
     uint32_t fn = 0u;
 
     /* 1. Reset Cine422 + unmount any DCV bind-mounts */
     if (read_cb_ptr("/tmp_bt/mods/cine_off.ptr", CINE_CB_MAGIC, &fn)) {
-        ((void (*)(int))fn)(4);
-        cine_ok = 1;
+        ((void (*)(int))(uintptr_t)fn)(4);
+        cine_st = 1;
     }
     sc3(52 /* umount2 */, (long)"/usr/sabin/dcv_psf_table_movie.bin", 2, 0);
     sc3(52 /* umount2 */, (long)"/usr/sabin/dcv_psf_table_movie_4k.bin", 2, 0);
@@ -244,22 +272,28 @@ void safe_reset_cfg(int reason) {
 
     /* 2. Stop DisplayCal keepalive & restore stock VPH CCM */
     if (read_cb_ptr("/tmp_bt/mods/dcal_off.ptr", DCAL_CB_MAGIC, &fn)) {
-        ((void (*)(void))fn)();
-        dcal_ok = 1;
+        ((void (*)(void))(uintptr_t)fn)();
+        dcal_cb = 1;
     }
 
-    /* 3. Stop FilmSimLUT keepalive & restore stock ISP */
+    /* 3. Stop FilmSimLUT keepalive (tracked separately so it cannot mask ISP restore failure) */
     if (read_cb_ptr("/tmp_bt/mods/lut_poff.ptr", POFF_CB_MAGIC, &fn)) {
-        ((void (*)(void))fn)();
-        isp_ok = 1;
+        ((void (*)(void))(uintptr_t)fn)();
+        lcb_st = 1;
     }
 
     int mem_fd = (int)sc3(5, (long)"/dev/mem", 0x101002 /* O_RDWR|O_SYNC */, 0);
     if (mem_fd < 0) mem_fd = (int)sc3(5, (long)"/dev/mem", 2, 0);
     if (mem_fd >= 0) {
-        if (restore_stock_isp(mem_fd)) isp_ok = 1;
-        if (!dcal_ok && restore_vph_snap(mem_fd)) dcal_ok = 1;
+        isp_st = restore_stock_isp(mem_fd);
+        vph_st = restore_vph_snap(mem_fd);
+        if (vph_st == 2 && dcal_cb) vph_st = 1;
         sc3(6, mem_fd, 0, 0);
+    } else {
+        isp_st = 0;
+        /* If VPH snapshot exists or DisplayCal callback ran without /dev/mem verify, report fail */
+        vph_st = restore_vph_snap(-1);
+        if (vph_st == 2 && dcal_cb) vph_st = 0;
     }
 
     /* 4. Clear all persistent Tab 7 settings (never touches /etc/ld.so.preload or stock LTT fonts!) */
@@ -276,5 +310,5 @@ void safe_reset_cfg(int reason) {
     cfg_cnt += unlink_if_exists("/tmp_bt/mods/lut_pack.cfg");
 
     SR->run_cnt++;
-    write_reset_log(cine_ok, dcal_ok, isp_ok, cfg_cnt);
+    write_reset_log(cine_st, vph_st, isp_st, lcb_st, cfg_cnt);
 }
