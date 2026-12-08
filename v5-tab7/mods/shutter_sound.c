@@ -29,6 +29,25 @@
 #define WPS_PBC_DST     "/usr/share/avsystemsound/Dslr_Emnt_WPS_PBC.bin"
 #define WPS_PUSH_DST    "/usr/share/avsystemsound/Dslr_Emnt_WPS_Push.bin"
 
+/* Dedicated per-SD-slot APP/AA_RT targets & 1-based appBeepIds (all 5 Priority=2, vol=07/06, w2=01!).
+ * CRITICAL: ALL 5 SD slots MUST share the exact same beeplist.txt Priority (2) as built-in 0x33/0x34/0x35!
+ * Mixing Priority 4 (SelfTimer 0x2D/0x0E) before Priority 2 caused Sony RTOS priority arbiter to drop
+ * slot 05 (Pri 2 < Pri 4) whenever slot 04 (Pri 4, e.g. 0.86s WAV) was still playing during menu cycling!
+ * Bonus: leaving 0x2D/0x0E untouched keeps factory Self-Timer 2s/10s countdown beeps 100% stock.
+ * Avoid 0x32 (Wifi_Toggle_Off, Backup vol=00). 2D char array guarantees zero R_ARM_ABS32 in PIE .mod! */
+#define SD_MAX_SLOTS 5u
+static const char SD_BIND_DSTS[SD_MAX_SLOTS][64] = {
+    "/usr/share/avsystemsound/Dslr_Emnt_Wifi_Toggle.bin",       /* 0: 0x31 (Pri 2, vol=07/06) */
+    "/usr/share/avsystemsound/Dslr_Emnt_T_On.bin",              /* 1: 0x29 (Pri 2, vol=07/06) */
+    "/usr/share/avsystemsound/Dslr_Emnt_T_Off.bin",             /* 2: 0x2A (Pri 2, vol=07/06) */
+    "/usr/share/avsystemsound/Dslr_Emnt_T_Back_Cancel.bin",     /* 3: 0x28 (Pri 2, vol=07/06) */
+    "/usr/share/avsystemsound/Dslr_Emnt_Select_SwitchMode.bin", /* 4: 0x1D (Pri 2, vol=07/06) */
+};
+static const uint8_t SD_BEEP_IDS[SD_MAX_SLOTS] = { 0x31u, 0x29u, 0x2au, 0x28u, 0x1du };
+static const char *sd_bind_dst(uint8_t k) {
+    return (k < SD_MAX_SLOTS) ? SD_BIND_DSTS[k] : (const char *)0;
+}
+
 #define KEY_SHUTTER_FULL 0x15010032u
 #define PHY_KEY_SHUTTER  0xa7
 #define HOLD_DELAY_MS    180u
@@ -58,27 +77,34 @@
 #endif
 #define FN_PTHREAD_CREATE (0x05d18000u + 0x00101260u) /* libObj(2019/2021) pthread_create@plt (ARM) */
 #define FN_PTHREAD_DETACH (0x05d18000u + 0x000fecf4u) /* libObj(2019/2021) pthread_detach@plt (ARM) */
+#define FN_GET_DRIVE_MODE (0x155e6000u + 0x003fdc55u) /* viewUnified2(2019/2021) CmnViewModelWrpStlRecDriveMode::getDriveModeValue(int*) (Thumb) */
 #endif
 
 /* __smod_bss layout (--bss 32):
- *   [0] sound_idx      (written by mlv2 radio popup: 0=Charo, 1=Bling, 2=iPhone, 3=Silent, 4=Stock/OFF)
- *   [1] enabled        (1 while active, 0 when OFF)
- *   [2] bound_cnt      (0..3: prevents re-truncating actively bind-mounted PCM files on live option change)
- *   [3] in_hook        (re-entrancy guard for ss_event_hook)
- *   [4..31] burst poll coordination (ev_press_seq, ev_press_ms, worker flags)
+ *   [0] src_mode   (mlv2 sub_vals[0]: 0=內建, 1=SD卡, 2=靜音關閉, 3=原廠預設)
+ *   [1] snd_idx    (mlv2 sub_vals[1]: 0..2 built-in OR 0..5 SD /tmp_bt/mods/sd_snd_<k>.pcm)
+ *   [2] active_on  (1 while custom sound or silent is active; 0 in Stock passthrough — hooks stay alive!)
+ *   [3] in_hook    (re-entrancy guard for ss_event_hook)
+ *   [4] bound_mask    (bits 0..2: Connect/PBC/Push currently bind-mounted)
+ *   [5] sd_bound_mask (bits 0..5: SD slots 0..5 currently bind-mounted to SD_BIND_DSTS[k])
+ *   [6] sd_count      (number of available /tmp_bt/mods/sd_snd_0..5.pcm files, 0..6)
+ *   [7] drive_mode    (0=Single, 1=Cont-Lo, 2=Cont-Mid, 3=Cont-Hi, 4=Cont-Hi+, 5+=Timer/Brk)
  */
 struct ss_state {
-    uint8_t  sound_idx;
-    uint8_t  enabled;
-    uint8_t  bound_cnt;
+    uint8_t  src_mode;
+    uint8_t  snd_idx;
+    uint8_t  active_on;
     uint8_t  in_hook;
+    uint8_t  bound_mask;
+    uint8_t  sd_bound_mask;
+    uint8_t  sd_count;
+    uint8_t  drive_mode; /* [7] 0=Single, 1=Cont-Lo, 2=Cont-Mid, 3=Cont-Hi, 4=Cont-Hi+, 5+=Timer/Brk */
     volatile uint32_t ev_press_seq;
     volatile uint32_t ev_press_ms;
     volatile uint32_t ev_fallback_ms;
     volatile uint32_t worker_started;
     volatile uint32_t worker_alive;
     volatile uint32_t stop_worker;
-    uint32_t burst_cnt;
 };
 _Static_assert(sizeof(struct ss_state) == 32u, "ss_state size exceeds --bss 32");
 
@@ -98,6 +124,22 @@ extern uint32_t ss_original_event_push(void *mgr, void *ev, uint32_t notify)
     __attribute__((visibility("hidden")));
 
 typedef void (*beep_play_fn)(int);
+typedef void (*get_drive_mode_fn)(int *);
+
+#ifndef TARGET_A6100
+/* Query Sony's live Drive Mode on the Event thread with 8-byte fail-closed prologue check.
+ * Returns: 0=Single, 1=Cont-Lo, 2=Cont-Mid, 3=Cont-Hi, 4=Cont-Hi+, 5/6=Timer/Single-Bracket. */
+static uint8_t query_drive_mode_safe(void) {
+    volatile uint32_t fn = FN_GET_DRIVE_MODE;
+    const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)(fn & ~1u);
+    if (w[0] != 0x41f0e92du || w[1] != 0xaf00b08au) return 0u;
+    int dm = 0;
+    ((get_drive_mode_fn)(uintptr_t)fn)(&dm);
+    return (dm >= 0 && dm <= 6) ? (uint8_t)dm : 0u;
+}
+#else
+static uint8_t query_drive_mode_safe(void) { return 4u; }
+#endif
 
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;
@@ -190,18 +232,63 @@ static int stage_and_bind_slot(const char *src, const uint8_t *pcm, uint32_t sz,
     return (rc == 0) ? 1 : 0;
 }
 
-static int export_and_bind_v43_sounds(void) {
+static int file_exists_ro(const char *path) {
+    int fd = (int)sc3(5, (long)path, 0, 0);
+    if (fd < 0) return 0;
+    sc3(6, fd, 0, 0);
+    return 1;
+}
+
+static uint8_t count_sd_pcm_files(void) {
+    char p[32] = "/tmp_bt/mods/sd_snd_0.pcm";
+    uint8_t cnt = 0u;
+    for (uint8_t i = 0u; i < SD_MAX_SLOTS; i++) {
+        p[20] = (char)('0' + i);
+        if (!file_exists_ro(p)) break;
+        cnt++;
+    }
+    return cnt;
+}
+
+static int bind_sd_slot(uint8_t k) {
+    if (k >= SD_MAX_SLOTS) return 0;
+    if (SS->sd_bound_mask & (uint8_t)(1u << k)) return 1;
+    char p[32] = "/tmp_bt/mods/sd_snd_0.pcm";
+    p[20] = (char)('0' + k);
+    if (!file_exists_ro(p)) return 0;
+    const char *dst = sd_bind_dst(k);
+    if (!dst) return 0;
+    sc3(52 /* __NR_umount2 */, (long)dst, 2 /* MNT_DETACH */, 0);
+    long rc = sc5(21 /* __NR_mount */, (long)p, (long)dst, 0, 4096 /* MS_BIND */, 0);
+    if (rc == 0) {
+        SS->sd_bound_mask |= (uint8_t)(1u << k);
+        return 1;
+    }
+    return 0;
+}
+
+static int ensure_active_mounts(uint8_t src_mode, uint8_t snd_idx) {
     int mask = is_mounted_mask();
     int ok = 0;
+    if (src_mode == 0u) {
 #ifdef SS_EXTERNAL_PCM
-    ok += stage_and_bind_slot(CHARO_PCM_PATH,  0, 0, WPS_CONNECT_DST, (mask & 1) != 0);
-    ok += stage_and_bind_slot(BLING_PCM_PATH,  0, 0, WPS_PBC_DST,     (mask & 2) != 0);
-    ok += stage_and_bind_slot(IPHONE_PCM_PATH, 0, 0, WPS_PUSH_DST,    (mask & 4) != 0);
+        ok += stage_and_bind_slot(CHARO_PCM_PATH,  0, 0, WPS_CONNECT_DST, (mask & 1) != 0);
+        ok += stage_and_bind_slot(BLING_PCM_PATH,  0, 0, WPS_PBC_DST,     (mask & 2) != 0);
+        ok += stage_and_bind_slot(IPHONE_PCM_PATH, 0, 0, WPS_PUSH_DST,    (mask & 4) != 0);
 #else
-    ok += stage_and_bind_slot(CHARO_PCM_PATH,  ss_charo_pcm,  CHARO_PCM_SZ,  WPS_CONNECT_DST, (mask & 1) != 0);
-    ok += stage_and_bind_slot(BLING_PCM_PATH,  ss_bling_pcm,  BLING_PCM_SZ,  WPS_PBC_DST,     (mask & 2) != 0);
-    ok += stage_and_bind_slot(IPHONE_PCM_PATH, ss_iphone_pcm, IPHONE_PCM_SZ, WPS_PUSH_DST,    (mask & 4) != 0);
+        ok += stage_and_bind_slot(CHARO_PCM_PATH,  ss_charo_pcm,  CHARO_PCM_SZ,  WPS_CONNECT_DST, (mask & 1) != 0);
+        ok += stage_and_bind_slot(BLING_PCM_PATH,  ss_bling_pcm,  BLING_PCM_SZ,  WPS_PBC_DST,     (mask & 2) != 0);
+        ok += stage_and_bind_slot(IPHONE_PCM_PATH, ss_iphone_pcm, IPHONE_PCM_SZ, WPS_PUSH_DST,    (mask & 4) != 0);
 #endif
+    } else if (src_mode == 1u) {
+        uint8_t n = count_sd_pcm_files();
+        SS->sd_count = n;
+        if (n > 0u) {
+            uint8_t k = (snd_idx < n) ? snd_idx : 0u;
+            ok += bind_sd_slot(k);
+        }
+    }
+    SS->bound_mask = (uint8_t)is_mounted_mask();
     return ok;
 }
 
@@ -209,6 +296,29 @@ static void unbind_v43_sounds(void) {
     sc3(52 /* __NR_umount2 */, (long)WPS_CONNECT_DST, 2 /* MNT_DETACH */, 0);
     sc3(52 /* __NR_umount2 */, (long)WPS_PBC_DST,     2 /* MNT_DETACH */, 0);
     sc3(52 /* __NR_umount2 */, (long)WPS_PUSH_DST,    2 /* MNT_DETACH */, 0);
+    for (uint8_t k = 0u; k < SD_MAX_SLOTS; k++) {
+        if (SS->sd_bound_mask & (uint8_t)(1u << k)) {
+            const char *dst = sd_bind_dst(k);
+            if (dst) sc3(52 /* __NR_umount2 */, (long)dst, 2 /* MNT_DETACH */, 0);
+        }
+    }
+    SS->bound_mask = 0u;
+    SS->sd_bound_mask = 0u;
+}
+
+static int active_beep_id(void) {
+    uint8_t src = SS->src_mode;
+    if (src == 0u) {
+        uint8_t k = SS->snd_idx;
+        return (k < 3u) ? (0x33 + (int)k) : 0x33;
+    }
+    if (src == 1u && SS->sd_count > 0u) {
+        uint8_t k = (SS->snd_idx < SS->sd_count) ? SS->snd_idx : 0u;
+        if (k < SD_MAX_SLOTS && (SS->sd_bound_mask & (uint8_t)(1u << k))) {
+            return (int)SD_BEEP_IDS[k];
+        }
+    }
+    return -1;
 }
 
 static void copy_sound_name(uint8_t idx, uint8_t *dst) {
@@ -252,9 +362,11 @@ static void log_state(const char *tag, int on, uint8_t s_idx, int bound, int bee
     for (int i = 0; m3[i]; i++) b[n++] = m3[i];
     b[n++] = (char)('0' + (bound % 10));
     if (beep_id >= 0) {
-        const char *m4 = " beep=0x3";
+        static const char HEX[] = "0123456789abcdef";
+        const char *m4 = " beep=0x";
         for (int i = 0; m4[i]; i++) b[n++] = m4[i];
-        b[n++] = (char)('0' + (beep_id & 0xf));
+        b[n++] = HEX[(beep_id >> 4) & 0xf];
+        b[n++] = HEX[beep_id & 0xf];
     }
     b[n++] = '\n';
     /* O_TRUNC keeps log tiny (<100 B) even during 11 fps continuous burst shooting */
@@ -263,9 +375,8 @@ static void log_state(const char *tag, int on, uint8_t s_idx, int bound, int bee
 
 __attribute__((section(".text.ss_sound_hook"), used))
 int ss_sound_hook(void *sys_sound_data, uint32_t sound_id) {
-    if (ss_cfg[1]) {
-        /* Mute stock shutter beep (1/2/3) while ShutterSound is ON so it never overlaps
-         * with our V4.3 0x33..0x35 sound (and stays silent in mode 3) — exact V5.2.7 behavior. */
+    if (SS->active_on) {
+        /* Mute stock shutter beep (1/2/3) while ShutterSound is active (built-in, SD, or silent). */
         if (sound_id == 1u || sound_id == 2u || sound_id == 3u) {
             return 6;
         }
@@ -428,17 +539,19 @@ uint32_t ss_event_hook(void *mgr, void *ev, uint32_t notify) {
                 }
             }
         }
-    } else if (id == KEY_SHUTTER_FULL && ss_cfg[1]) {
-        uint8_t s = ss_cfg[0];
-        if (s < 3u && !__sync_lock_test_and_set(&ss_cfg[3], 1u)) {
+    } else if (id == KEY_SHUTTER_FULL && SS->active_on) {
+        int bid = active_beep_id();
+        if (bid >= 0 && !__sync_lock_test_and_set(&SS->in_hook, 1u)) {
+            uint8_t dm = query_drive_mode_safe();
+            __atomic_store_n(&SS->drive_mode, dm, __ATOMIC_RELEASE);
             uint32_t now = ss_now_ms();
             __atomic_store_n(&SS->ev_press_ms, now, __ATOMIC_RELAXED);
             __atomic_add_fetch(&SS->ev_press_seq, 1u, __ATOMIC_RELEASE);
             uint32_t fb_ms = __atomic_load_n(&SS->ev_fallback_ms, __ATOMIC_ACQUIRE);
             if (!fb_ms || (uint32_t)(now - fb_ms) >= 40u) {
-                ((beep_play_fn)FN_BEEP_PLAY)(0x33 + (int)s);
+                ((beep_play_fn)FN_BEEP_PLAY)(bid);
             }
-            __sync_lock_release(&ss_cfg[3]);
+            __sync_lock_release(&SS->in_hook);
         }
     }
     return ret;
@@ -462,9 +575,8 @@ static void *ss_burst_worker(void *arg) {
         ss_msleep(10u);
         if (__atomic_load_n(&s->stop_worker, __ATOMIC_ACQUIRE)) break;
 
-        uint8_t enabled = s->enabled;
-        uint8_t idx = s->sound_idx;
-        if (!enabled || idx >= 3u) {
+        int bid = s->active_on ? active_beep_id() : -1;
+        if (bid < 0) {
             armed = 0u;
             repeating = 0u;
             unseen_ev_ticks = 0u;
@@ -498,6 +610,16 @@ static void *ss_burst_worker(void *arg) {
             continue;
         }
 
+        /* Drive-Mode gate: ONLY auto-repeat burst sounds in Continuous Shooting (1=Lo, 2=Mid, 3=Hi, 4=Hi+).
+         * In Single Shooting (0) or Self-Timer / Single Bracket (5/6), never repeat while held! */
+        uint8_t dm = __atomic_load_n(&s->drive_mode, __ATOMIC_ACQUIRE);
+        if (dm < 1u || dm > 4u) {
+            armed = 0u;
+            repeating = 0u;
+            unseen_ev_ticks = 0u;
+            continue;
+        }
+
         if (!armed) {
             /* Fallback trigger in case EventManager skipped KEY_SHUTTER_FULL during ultra-fast taps. */
             if (unseen_ev_ticks < 2u) {
@@ -509,20 +631,23 @@ static void *ss_burst_worker(void *arg) {
             repeating = 0u;
             hold_ms = now;
             __atomic_store_n(&s->ev_fallback_ms, now, __ATOMIC_RELEASE);
-            ((beep_play_fn)FN_BEEP_PLAY)(0x33 + (int)idx);
+            ((beep_play_fn)FN_BEEP_PLAY)(bid);
             continue;
         }
 
-        uint32_t wait_ms = repeating ? REPEAT_MS : HOLD_DELAY_MS;
+        uint32_t init_ms = (dm == 1u) ? 280u : (dm == 2u) ? 200u : HOLD_DELAY_MS;
+        uint32_t rep_ms  = (dm == 1u) ? 330u : (dm == 2u) ? 165u : (dm == 3u) ? 125u : REPEAT_MS;
+        uint32_t wait_ms = repeating ? rep_ms : init_ms;
         uint32_t elapsed = (uint32_t)(now - hold_ms);
         if (elapsed >= wait_ms) {
             cur_seq = __atomic_load_n(&s->ev_press_seq, __ATOMIC_ACQUIRE);
+            int cur_bid = s->active_on ? active_beep_id() : -1;
+            uint8_t cur_dm = __atomic_load_n(&s->drive_mode, __ATOMIC_ACQUIRE);
             if (cur_seq == last_seq && !__atomic_load_n(&s->stop_worker, __ATOMIC_ACQUIRE) &&
-                s->enabled && s->sound_idx < 3u) {
-                ((beep_play_fn)FN_BEEP_PLAY)(0x33 + (int)s->sound_idx);
+                cur_bid >= 0 && cur_dm >= 1u && cur_dm <= 4u) {
+                ((beep_play_fn)FN_BEEP_PLAY)(cur_bid);
                 repeating = 1u;
                 hold_ms = (elapsed < wait_ms * 2u) ? (hold_ms + wait_ms) : now;
-                s->burst_cnt++;
             }
         }
     }
@@ -573,87 +698,90 @@ static int ensure_worker(void) {
     return 0;
 }
 
-static void save_persist_sound(uint8_t idx) {
-    if (idx > 4u) idx = 0u;
+static void save_persist_sound(uint8_t src_mode, uint8_t snd_idx) {
+    if (src_mode > 3u) src_mode = 0u;
+    if (snd_idx >= SD_MAX_SLOTS) snd_idx = 0u;
     uint8_t b[16];
     for (int i = 0; i < 16; i++) b[i] = 0u;
     b[0] = 'S'; b[1] = 'S'; b[2] = 'C'; b[3] = 'F';
-    b[4] = 1u;
-    b[5] = idx;
-    b[6] = (uint8_t)(idx ^ 0x5au);
+    b[4] = 2u;
+    b[5] = src_mode;
+    b[6] = snd_idx;
+    b[7] = (uint8_t)(src_mode ^ snd_idx ^ 0x5au);
     write_file_bytes(PERSIST_CFG, b, sizeof(b));
 }
 
-static int load_persist_sound(uint8_t *out_idx) {
+static int load_persist_sound(uint8_t *out_src, uint8_t *out_idx) {
     int fd = (int)sc3(5, (long)PERSIST_CFG, 0, 0);
     if (fd < 0) return 0;
     uint8_t b[16];
     long r = sc3(3, fd, (long)b, (long)sizeof(b));
     sc3(6, fd, 0, 0);
-    if (r < 8 || b[0] != 'S' || b[1] != 'S' || b[2] != 'C' || b[3] != 'F' || b[4] != 1u) return 0;
-    if (b[5] > 4u || b[6] != (uint8_t)(b[5] ^ 0x5au)) return 0;
-    *out_idx = b[5];
-    return 1;
+    if (r < 8 || b[0] != 'S' || b[1] != 'S' || b[2] != 'C' || b[3] != 'F') return 0;
+    if (b[4] == 2u && b[5] <= 3u && b[6] < SD_MAX_SLOTS && b[7] == (uint8_t)(b[5] ^ b[6] ^ 0x5au)) {
+        *out_src = b[5];
+        *out_idx = b[6];
+        return 1;
+    }
+    /* Backward compatibility with v1 SSCF */
+    if (b[4] == 1u && b[5] <= 4u && b[6] == (uint8_t)(b[5] ^ 0x5au)) {
+        if (b[5] < 3u) { *out_src = 0u; *out_idx = b[5]; }
+        else if (b[5] == 3u) { *out_src = 2u; *out_idx = 0u; }
+        else { *out_src = 3u; *out_idx = 0u; }
+        return 1;
+    }
+    return 0;
 }
 
 __attribute__((section(".text.ss_life"), used))
 void ss_life(int on) {
     if (on == 0) {
-        ss_cfg[1] = 0u;
+        SS->active_on = 0u;
         __sync_synchronize();
         stop_worker_sync();
         unbind_v43_sounds();
-        ss_cfg[2] = 0u;
-        save_persist_sound(4u);
+        save_persist_sound(3u, 0u);
         write_cfg(0, 0);
-        log_state("shutter_sound", 0, 4u, 0, -1);
+        log_state("shutter_sound", 0, 3u, 0, -1);
         return;
     }
     if (on == 3) {
-        /* Boot auto-on: restore user's saved sound choice across reboots. */
-        uint8_t saved = 0u;
-        if (load_persist_sound(&saved)) {
-            ss_cfg[0] = saved;
-            if (saved == 4u) {
-                ss_cfg[1] = 0u;
-                __sync_synchronize();
-                stop_worker_sync();
-                write_cfg(0, 0);
-                log_state("shutter_boot_off", 0, 4u, 0, -1);
-                return;
-            }
+        /* Boot auto-on: restore user's saved source + sound choice across reboots. */
+        uint8_t saved_src = 0u, saved_idx = 0u;
+        if (load_persist_sound(&saved_src, &saved_idx)) {
+            SS->src_mode = saved_src;
+            SS->snd_idx  = saved_idx;
         }
     }
-    if (ss_cfg[0] >= 4u) {
-        ss_cfg[1] = 0u;
+    uint8_t src = SS->src_mode;
+    uint8_t idx = SS->snd_idx;
+    if (src >= 3u) {
+        /* Stock passthrough: unmute stock beep & unbind mounts, keep hooks alive! */
+        SS->active_on = 0u;
         __sync_synchronize();
         stop_worker_sync();
         unbind_v43_sounds();
-        ss_cfg[2] = 0u;
-        if (on == 1 || on == 2) save_persist_sound(4u);
+        if (on == 1 || on == 2) save_persist_sound(3u, 0u);
         write_cfg(0, 0);
-        log_state("shutter_sound", 0, 4u, 0, -1);
+        log_state("shutter_sound", 0, 3u, 0, -1);
         return;
     }
-    int bound = (int)ss_cfg[2];
-    if (bound < 3) {
-        bound = export_and_bind_v43_sounds();
-        ss_cfg[2] = (uint8_t)bound;
-    }
-    ss_cfg[1] = 1u;
+    int bound = ensure_active_mounts(src, idx);
+    SS->active_on = 1u;
     __sync_synchronize();
-    if (ss_cfg[0] < 3u) {
+    int bid = active_beep_id();
+    if (bid >= 0) {
         ensure_worker();
     } else {
         stop_worker_sync();
     }
-    if (on == 1 || on == 2) save_persist_sound(ss_cfg[0]);
+    if (on == 1 || on == 2) save_persist_sound(src, idx);
     write_cfg(1, bound);
     int preview = -1;
-    if (on == 2 && ss_cfg[0] < 3u) {
-        /* Play immediate 1-shot preview when user selects a sound in the native radio popup */
-        preview = 0x33 + (int)ss_cfg[0];
+    if (on == 2 && bid >= 0) {
+        preview = bid;
         ((beep_play_fn)FN_BEEP_PLAY)(preview);
     }
-    log_state("shutter_sound", 1, ss_cfg[0], bound, preview);
+    uint8_t log_s = (src == 1u) ? (uint8_t)(4u + idx) : (uint8_t)((src << 2) | (idx & 3u));
+    log_state("shutter_sound", 1, log_s, bound, preview);
 }

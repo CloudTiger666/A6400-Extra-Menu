@@ -21,11 +21,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下载 A6400 V5.4.3 最新版</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 下载 A6400 V5.4.4 最新版</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><b>📷 A6100 V5.3.1 Universal（2019+2021 已升级）</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7（最后支持菜单触控版）</b></a> &nbsp;|&nbsp;
   <a href="#-内置-10-款胶片模拟全家福对比"><b>🎨 10 款胶片样片</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原厂色彩还原包</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 原厂色彩还原包</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-录影与安全设置说明.zh-CN.md"><b>🎬 V5.4.2 录影与安全指南</b></a> &nbsp;|&nbsp;
   <a href="skills/macos-install/SKILL.md"><b>🍎 macOS AI 一键刷机 Skill</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 安装与排错指南</b></a> &nbsp;|&nbsp;
@@ -55,14 +55,17 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 原生透明 ViewCreativeStyle 实时硬件 ISP LUT（Portra 400）" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 原生系统 MENU 第 7 标签页模组与 SD LUT 包管理" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.4.3 Universal（Tab 7 原生 10 模组全能版）</b>实机画面：修复 <b>长按 C1 / C2 LUT 快捷键双事件打断</b>（感谢 <code>@Merlin218</code> PR #27）与 <b>快门声音切回「原厂默认」仍完整保留快捷键与关机还原</b>，并内置 <b>电影 10b 4:2:2（6K超采1080 10-bit ＋ 4K 高码率硬件自动联动防绿屏）</b>、<b>拔卡回原厂 ＋ SD <code>A6400_OFF</code> 急停开关</b>、<b>Tab 7 一键安全复位还原</b>、<b>UI 60fps 加速</b>、<b>VPH 屏幕 5 档校色</b>、<b>SD 卡 18 格自定义 LUT</b> 与 <b>V4.3 连拍三声快门</b>。</em>
+  <em>Sony ILCE-6400 <b>V5.4.4 Universal（Tab 7 原生 10 模组全能版）</b>实机画面：全新支持 <b>SD 卡 <code>/SOUNDS/</code> 5 槽免转码 <code>.wav</code> 自定义快门音</b>（开机即场编码为 Sony 24 kHz SDS ADPCM，5 槽统一 Priority=2 零漏响）、<b>过片模式单／连拍精准门控</b>、<b>FastBoot 开机极速化</b>，并内置 <b>电影 10b 4:2:2（6K超采1080 10-bit ＋ 4K 高码率硬件自动联动防绿屏）</b>、<b>拔卡回原厂 ＋ SD <code>A6400_OFF</code> 急停开关</b>、<b>Tab 7 一键安全复位还原</b>、<b>UI 60fps 加速</b>、<b>VPH 屏幕 5 档校色</b> 与 <b>SD 卡 18 格自定义 LUT</b>。</em>
 </p>
 
 ---
 
-## ✨ V5.4.3 Universal 核心亮点（`v5.4.3-universal`）
+## ✨ V5.4.4 Universal 核心亮点（`v5.4.4-universal`）
 
-> **V5.4.3 更新亮点**：合并 `@Merlin218`（[PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27)）修复 **`长按 C1 / C2` LUT 快捷键**被双事件打断的问题，并修复 **`快门声音 = 原厂默认` 时不再卸载按键与关机还原 Hook**（保留快捷键与关机自动还原）；延续 V5.4.2 **`电影 10b 4:2:2`（`Cine422.mod`）** 4K/1080p 14B 硬件自动联动防绿屏、**方案 A「拔卡回原厂 ＋ SD `A6400_OFF` 急停」** 与 **`安全复位还原`（`SafeReset.mod`）**。
+> **V5.4.4 更新亮点**：
+> 1. **SD 卡 `/SOUNDS/` 5 槽免转码 `.wav` 自定义快门音**：直接将最多 5 个标准 `.wav` 文件（≤1 MB、≤1.2 秒）放进存储卡根目录 `/SOUNDS/`，开机由 `freekb.elf --scan-wav` 即场重采样编码为 Sony 24 kHz SDS ADPCM，并在 Tab 7 →「快门声音」自动显示文件名切换；全 5 槽统一采用同级 `Priority=2`（`0x31/0x29/0x2A/0x28/0x1D`）彻底消除长短音效切换漏响，且 100% 保留原厂自拍倒数提示音。
+> 2. **过片模式单／连拍门控**：直接读取机身 `DriveMode`，单拍仅响单次快门音、连拍维持 `InfraInput(0xa7)` 高频连响。
+> 3. **FastBoot 极速开机 ＋ PR #27 / Issue #32/#33 全修复**：以 `0.05 ms` `stat()` 取代 53.2 MB `wc -c` 扫读、修复 `C1/C2` 长按双事件与原厂音效静默穿透保活，并完整延续 `Cine422.mod`、拔卡回原厂与 `SafeReset.mod`。
 
 <table>
   <tr>
@@ -113,10 +116,10 @@
 
 | 套件版本 | 适用环境 | 说明与下载 |
 | :--- | :--- | :--- |
-| **V5.4.3 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.3.zip)** |
-| **V5.4.3 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.3.zip)** |
+| **V5.4.4 Universal（免 WSL 版）** | Windows 10 / 11（免装 WSL） | 双击 `.bat` 一键安装／回滚／诊断 👉 **[下载 Win-NoWSL 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.4.zip)** |
+| **V5.4.4 Universal（WSL2 一键版）** | Windows 10 / 11（推荐 Win11） | 免改 Windows USB 驱动、刷完自动恢复读卡器 👉 **[下载 WSL2 版](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.4.zip)** |
 | **A6100 V5.3.1 Universal（2019 + 2021 通用）** | **ILCE-6100 FW 1.00（2019 & 2021 双批次）** | 8 模组 Tab 7 + 双批次自动识别 + 拔卡回原厂（感谢 `@dawnwindyj` PR #25 与 2021 实机采集；**A6400 勿刷**） 👉 **[前往 A6100 Universal Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)** |
-| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **原厂色彩一键还原补丁（15 KB）** | 免 WSL / WSL2 通用 | 若在开启滤镜下回滚导致色彩残留，丢入安装包文件夹一键清零并自毁 👉 **[下载还原包](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM（独立浮层相册版）** | A6400 / A6100 / A6600 | 2×2 田字格浮层、1.7MP/6MP/12MP 套色相册与双重曝光 👉 **[前往历史 Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ![安装方式一 Win-NoWSL 与 安装方式二 WSL2-OneClick 区别对比](docs/images/a6400-wsl2-vs-nowsl.png)

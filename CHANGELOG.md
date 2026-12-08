@@ -4,6 +4,25 @@
 
 ---
 
+## [V5.4.4 Universal] - 2026-12-08（SD `/SOUNDS/` 5 槽免轉碼 `.wav` 自訂快門音 ＋ 統一 Priority=2 零漏響 ＋ 單／連拍門控 ＋ FastBoot 極速開機）
+
+- **新增 SD 卡 `/SOUNDS/` 5 槽免轉碼 `.wav` 自訂快門音（`freekb.c` + `shutter_sound.c` + `core_qemu.c`）**：
+  - 支援直接將最多 5 個標準 `.wav` 檔（PCM 8/16/24-bit、Mono/Stereo、≤1 MB、≤1.2 秒）放入 SD 卡根目錄 `/SOUNDS/`，開機時由 `freekb.elf --scan-wav` 經裸設備（exFAT / FAT32+LFN / FAT16 / MBR / GPT）即場線性重採樣與 Clean-Room Sony 24 kHz 32-byte SDS ADPCM 編碼至 `/tmp_bt/mods/`。
+  - Tab 7 →「快門聲音」升級為二級子選單（`音效來源：內建 | SD 卡 | 靜音關閉 | 原廠預設` ＋ `選擇音效`），選用 `SD 卡` 時自動顯示卡內實際 `.wav` 檔名。
+  - **統一 5 槽同級 `Priority = 2`（`0x31 / 0x29 / 0x2A / 0x28 / 0x1D`）**：解決長音效（`Priority = 4` 自拍槽位）播放中切換至 `Priority = 2` 槽位遭 RTOS 音訊仲裁器靜默丟棄（05 槽無聲）的問題，同時 100% 保留原廠 2s/10s 自拍倒數提示音。
+- **新增過片模式單／連拍精準門控**：直接讀取 `CmnViewModelWrpStlRecDriveMode::getDriveModeValue(int*)`，單拍僅觸發單次快門音、連拍維持 `InfraInput(0xa7)` 高頻連響。
+- **FastBoot 極速開機**：以 `freekb.elf --filesize`（`0.05 ms` `stat()`）取代開機 `wc -c` 掃讀 53.2 MB 原廠 `.so` 檔，大幅縮短冷開機載入延遲。
+- **合入 Issue #32/#33 `SafeReset` 強健性修復**與 **macOS 跨代理 AI 一鍵刷機 Skill**（致謝 `@wenxixixi-miao`）。
+
+---
+
+## [V5.4.3 Universal] - 2026-12-06（修復長按 C1/C2 快捷鍵雙事件打斷 ＋ 原廠音效靜默穿透保活）
+
+- 合入 `@Merlin218` **PR #27**：以 `hk_group()` 歸組 Sony 雙事件並強化長按狀態機與 300ms 去抖，徹底修復長按 `C1` / `C2` LUT 快捷鍵失靈。
+- 修復 `core_qemu.c` 在「快門聲音 = 原廠預設」時不再卸載 `ShutterSound.mod`，改為靜默穿透以保活 LUT 快捷鍵與 `KEY_POWER_OFF` 關機還原。
+
+---
+
 ## [V5.4.2 Universal] - 2026-12-04（電影 10b 4:2:2 4K/1080p 自動連動防綠屏 ＋ 拔卡回原廠與 SD `A6400_OFF` 急停 ＋ 一鍵安全復位還原）
 
 - **新增 `電影 10b 4:2:2`（`Cine422.mod`，2019/2021 雙版 `ORIL` 自動辨識，冷開機預設關閉）**：

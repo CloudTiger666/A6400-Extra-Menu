@@ -21,11 +21,11 @@
 </p>
 
 <p>
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download A6400 V5.4.3</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/latest"><b>📦 Download A6400 V5.4.4</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal"><b>📷 A6100 V5.3.1 Universal (2019+2021 Upgraded)</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.2.7-universal"><b>👆 V5.2.7 (Last Menu-Touch Version)</b></a> &nbsp;|&nbsp;
   <a href="#-built-in-10-film-simulations-family-showcase"><b>🎨 10 Film Showcase</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
+  <a href="https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip"><b>🩺 Stock Color Reset</b></a> &nbsp;|&nbsp;
   <a href="docs/V5.4.2-Video-and-Safety-Guide.en.md"><b>🎬 V5.4.2 Video & Safety Guide</b></a> &nbsp;|&nbsp;
   <a href="skills/macos-install/SKILL.md"><b>🍎 macOS AI Installer Skill</b></a> &nbsp;|&nbsp;
   <a href="docs/部署與操作規範.md"><b>📖 Docs & Guide</b></a> &nbsp;|&nbsp;
@@ -49,14 +49,17 @@
 | <img src="docs/images/a6400-v523-live-lut.jpg" alt="Sony A6400 V5.2.6 native transparent ViewCreativeStyle live hardware ISP LUT (Portra 400)" width="440"> | <img src="docs/images/a6400-v523-tab7-menu.jpg" alt="Sony A6400 V5.2.6 native MENU Tab 7 Mods and SD LUT Pack manager" width="440"> |
 
 <p align="center">
-  <em>Sony ILCE-6400 <b>V5.4.3 Universal (10-Module Tab 7 Edition)</b>: fixes <b>Hold C1 / C2 LUT hotkey twin-event interruption</b> (credits <code>@Merlin218</code> PR #27) and keeps <b>LUT hotkeys & power-off restore alive when Shutter Sound is set to Stock</b>, alongside <b>Cine 10-bit 4:2:2 (6K-oversampled 1080p 10-bit + 4K high-bitrate hardware auto-link)</b>, <b>No-SD-Card Stock Boot & SD <code>A6400_OFF</code> Killswitch</b>, <b>One-Click Safe Reset</b>, <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, <b>18-Slot SD LUTs</b>, and <b>V4.3 Burst Shutter Sounds</b>.</em>
+  <em>Sony ILCE-6400 <b>V5.4.4 Universal (10-Module Tab 7 Edition)</b>: adds <b>5-Slot SD <code>/SOUNDS/</code> Drag-and-Drop <code>.wav</code> Custom Shutter Sounds</b> (on-camera boot-time 24 kHz Sony SDS ADPCM encoding, unified Priority=2 slots with zero dropped chimes), <b>Drive-Mode Single/Burst Gating</b>, and <b>FastBoot <code>stat()</code> Optimization</b>, alongside <b>Cine 10-bit 4:2:2</b>, <b>No-SD Stock Boot &amp; <code>A6400_OFF</code> Killswitch</b>, <b>One-Click Safe Reset</b>, <b>UI 60fps Boost</b>, <b>VPH Rear LCD Color Cal</b>, and <b>18-Slot SD LUTs</b>.</em>
 </p>
 
 ---
 
-## ✨ V5.4.3 Universal Highlights (`v5.4.3-universal`)
+## ✨ V5.4.4 Universal Highlights (`v5.4.4-universal`)
 
-> **What's New in V5.4.3**: Merged `@Merlin218` ([PR #27](https://github.com/PCIEARIA/A6400-Extra-Menu/pull/27)) to fix **Hold `C1` / `C2` LUT hotkey** twin-event cancellation, and fixed **`Shutter Sound = Stock (原廠預設)`** so `ShutterSound.mod` stays loaded in passthrough mode (keeping LUT hotkeys & `KEY_POWER_OFF` auto-restore active); retains V5.4.2's **`Cine 10b 4:2:2` (`Cine422.mod`)** 4K/1080p hardware auto-link, **Option A No-SD Stock Boot + `A6400_OFF` SD killswitch**, and **`SafeReset.mod`**.
+> **What's New in V5.4.4**:
+> 1. **5-Slot SD `/SOUNDS/` No-Transcode `.wav` Custom Shutter Sounds**: Drop up to 5 standard `.wav` files (≤1 MB, ≤1.2 s) into SD root `/SOUNDS/`. On boot, `freekb.elf --scan-wav` resamples & encodes them in-camera to Sony 24 kHz 32-byte SDS ADPCM and displays filenames directly in Tab 7 → `Shutter Sound`. All 5 slots share unified `Priority=2` (`0x31/0x29/0x2A/0x28/0x1D`) so rapid sound switching never drops audio, while keeping stock self-timer countdown beeps 100% intact.
+> 2. **Drive-Mode Single/Burst Gating**: Reads live `DriveMode` so Single Shooting plays a single chime while Continuous Shooting retains rapid `InfraInput(0xa7)` burst playback.
+> 3. **FastBoot Startup + All V5.4.3/V5.4.2 Fixes**: Replaces 53.2 MB `wc -c` boot reads with `0.05 ms` `stat()`, includes PR #27 (`C1/C2` hotkey fix), stock-sound passthrough keepalive, Issue #32/#33 `SafeReset` hardening, `Cine422.mod`, and SD Pull-to-Stop.
 
 <table>
   <tr>
@@ -107,10 +110,10 @@
 
 | Package | Platform | Download |
 | :--- | :--- | :--- |
-| **V5.4.3 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.3.zip)** |
-| **V5.4.3 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.3.zip)** |
+| **V5.4.4 Universal (Win No-WSL)** | Windows 10 / 11 (No WSL needed) | Double-click `.bat` to install / rollback / diag 👉 **[Download Win-NoWSL](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Tab7-LUT-3Sound-Win-NoWSL-V5.4.4.zip)** |
+| **V5.4.4 Universal (WSL2 One-Click)** | Windows 10 / 11 (Recommended on Win11) | Zero Windows driver swaps, auto-restores Mass Storage 👉 **[Download WSL2](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Tab7-LUT-3Sound-WSL2-OneClick-V5.4.4.zip)** |
 | **A6100 V5.3.1 Universal (2019 + 2021)** | **ILCE-6100 FW 1.00 (2019 & 2021 revs)** | 8-mod Tab 7 + auto-detect dual-batch + SD Pull-to-Stop (credits `@dawnwindyj` PR #25 & 2021 hardware recon; **NOT for A6400**) 👉 **[A6100 Universal Release](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/tag/v5.3.1-a6100-universal)** |
-| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.3-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
+| **Factory Color Reset Patch (15 KB)** | Win No-WSL & WSL2 Universal | Clears DRAM ISP `RefAdr0` / `CC_TUNING` & self-deletes all mod residues 👉 **[Download Reset Patch](https://github.com/PCIEARIA/A6400-Extra-Menu/releases/download/v5.4.4-universal/A6400-Factory-Color-Reset-Patch-NoWSL-WSL2.zip)** |
 | **V4.3 SLEM (Standalone Overlay)** | A6400 / A6100 / A6600 | 2×2 grid overlay, 1.7MP/6MP/12MP LUT Gallery & Double Exposure 👉 **[Browse Releases](https://github.com/PCIEARIA/A6400-Extra-Menu/releases)** |
 
 ![Method 1 Win-NoWSL vs Method 2 WSL2-OneClick Comparison](docs/images/a6400-wsl2-vs-nowsl.png)

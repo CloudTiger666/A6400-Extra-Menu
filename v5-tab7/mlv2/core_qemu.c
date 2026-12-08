@@ -106,6 +106,9 @@ typedef struct {
     void **original_children;
     int32_t original_child_count;
     uint32_t popup_lbl_ids[SMOD_SUBMENU_MAX_OPTS];
+    uint8_t  sd_snd_loaded;
+    uint8_t  sd_snd_cnt;
+    char     sd_snd_names[SMOD_SUBMENU_MAX_OPTS][18];
 } Ctx;
 
 #define CTX_BYTES ((sizeof(Ctx) + 0xfffu) & ~0xfffu)
@@ -232,6 +235,10 @@ static const char *tr_text(const char *s, int lang) {
     if (!ml_strcmp(s, "膠片模擬 LUT"))   return lang == LANG_ZH_CN ? "胶片模拟 LUT" : "Film Sim LUT";
     if (!ml_strcmp(s, "載入 SD LUT 包")) return lang == LANG_ZH_CN ? "载入 SD LUT 包" : "SD LUT Pack";
     if (!ml_strcmp(s, "快門聲音"))       return lang == LANG_ZH_CN ? "快门声音" : "Shutter Sound";
+    if (!ml_strcmp(s, "音效來源"))       return lang == LANG_ZH_CN ? "音效来源" : "Sound Source";
+    if (!ml_strcmp(s, "選擇音效"))       return lang == LANG_ZH_CN ? "选择音效" : "Select Sound";
+    if (!ml_strcmp(s, "內建"))           return lang == LANG_ZH_CN ? "内置" : "Built-in";
+    if (!ml_strcmp(s, "SD 卡"))          return lang == LANG_ZH_CN ? "SD 卡" : "SD Card";
     if (!ml_strcmp(s, "分頁圖示外觀"))   return lang == LANG_ZH_CN ? "分页图标外观" : "Mods Tab Icon";
     if (!ml_strcmp(s, "選單全觸控"))     return lang == LANG_ZH_CN ? "菜单全触控" : "Menu Touch";
     if (!ml_strcmp(s, "螢幕 60fps"))     return lang == LANG_ZH_CN ? "屏幕 60fps" : "Rear LCD 60fps";
@@ -995,7 +1002,65 @@ static const char *state_text(const Mod *m, int lang) {
     return lang == LANG_ZH_TW ? "關閉" : (lang == LANG_ZH_CN ? "关闭" : "OFF");
 }
 
-static const char *state_text_top(const Mod *m, int lang) {
+static int is_shutter_sub_mod(const Mod *m) {
+    return m->sub_count == 2u &&
+           m->sub_items[0].opt_count == 4u &&
+           m->sub_items[1].opt_count >= 5u &&
+           m->sub_items[1].opt_count <= 6u;
+}
+
+static void ensure_sd_snd_names(Ctx *c) {
+    if (c->sd_snd_loaded) return;
+    c->sd_snd_loaded = 1u;
+    c->sd_snd_cnt = 0u;
+    int fd = ml_open("/tmp_bt/mods/sd_snd_names.txt", 0);
+    if (fd < 0) return;
+    char buf[256];
+    int n = ml_read(fd, buf, (int)sizeof(buf) - 1);
+    ml_close(fd);
+    if (n <= 0) return;
+    buf[n] = '\0';
+    int i = 0;
+    while (i < n && c->sd_snd_cnt < SMOD_SUBMENU_MAX_OPTS) {
+        uint32_t k = 0u;
+        while (i < n && buf[i] != '\n' && buf[i] != '\r') {
+            if (k < 17u) c->sd_snd_names[c->sd_snd_cnt][k++] = buf[i];
+            i++;
+        }
+        while (i < n && (buf[i] == '\n' || buf[i] == '\r')) i++;
+        if (k > 0u) {
+            c->sd_snd_names[c->sd_snd_cnt][k] = '\0';
+            c->sd_snd_cnt++;
+        }
+    }
+}
+
+static const char *shutter_sound_opt_text(Ctx *c, const Mod *m, int lang) {
+    uint8_t src = m->sub_vals[0];
+    uint8_t idx = m->sub_vals[1];
+    if (src == 0u) {
+        uint8_t v = idx < 3u ? idx : 0u;
+        return tr_text(m->sub_items[1].opts[v], lang);
+    }
+    if (src == 1u) {
+        ensure_sd_snd_names(c);
+        if (c->sd_snd_cnt == 0u)
+            return lang == LANG_EN ? "No WAV" : (lang == LANG_ZH_CN ? "未找到 WAV" : "未找到 WAV");
+        uint8_t v = idx < c->sd_snd_cnt ? idx : 0u;
+        return c->sd_snd_names[v];
+    }
+    return "---";
+}
+
+static const char *state_text_top(Ctx *c, const Mod *m, int lang) {
+    if (is_shutter_sub_mod(m) && !m->invalid && (!m->enabled || m->present)) {
+        uint8_t src = m->sub_vals[0];
+        if (!m->enabled || src >= 3u)
+            return tr_text(m->sub_items[0].opts[3], lang);
+        if (src == 2u)
+            return tr_text(m->sub_items[0].opts[2], lang);
+        return shutter_sound_opt_text(c, m, lang);
+    }
     if (is_popup_mod(m) && !m->invalid && (!m->enabled || m->present)) {
         uint8_t nopt = m->sub_items[0].opt_count;
         if (!m->enabled)
@@ -1079,7 +1144,10 @@ static void refresh_rows(Ctx *c, uint32_t menu, int clear_unused) {
                     uint32_t s = idx - 2u;
                     uint8_t v = m->sub_vals[s] < m->sub_items[s].opt_count ? m->sub_vals[s] : 0u;
                     set_text((void *)(btn + 0x7c8u), tr_text(m->sub_items[s].label, lang));
-                    set_text((void *)(btn + 0xb60u), tr_text(m->sub_items[s].opts[v], lang));
+                    const char *val_str = (is_shutter_sub_mod(m) && s == 1u)
+                        ? shutter_sound_opt_text(c, m, lang)
+                        : tr_text(m->sub_items[s].opts[v], lang);
+                    set_text((void *)(btn + 0xb60u), val_str);
                 }
             } else if (clear_unused) {
                 set_text((void *)(btn + 0x7c8u), "");
@@ -1105,7 +1173,7 @@ static void refresh_rows(Ctx *c, uint32_t menu, int clear_unused) {
                 set_text((void *)(btn + 0xb60u), val);
             } else {
                 set_text((void *)(btn + 0x7c8u), tr_text(c->mods[v].name, lang));
-                set_text((void *)(btn + 0xb60u), state_text_top(&c->mods[v], lang));
+                set_text((void *)(btn + 0xb60u), state_text_top(c, &c->mods[v], lang));
             }
         } else if (!r && !c->view_count) {
             set_text((void *)(btn + 0x7c8u), s_none);
@@ -1515,6 +1583,47 @@ static int core_before_enter(uint32_t menu, uint32_t leaf) {
         }
         uint32_t s = idx - 2u;
         if (s < m->sub_count) {
+            int lang = get_ui_lang(c);
+            if (is_shutter_sub_mod(m)) {
+                if (s == 0u) {
+                    uint8_t nxt = (uint8_t)(m->sub_vals[0] + 1u);
+                    if (nxt >= m->sub_items[0].opt_count) nxt = 0u;
+                    m->sub_vals[0] = nxt;
+                    if (nxt == 0u && m->sub_vals[1] >= 3u) m->sub_vals[1] = 0u;
+                    if (nxt == 1u) {
+                        ensure_sd_snd_names(c);
+                        if (c->sd_snd_cnt == 0u || m->sub_vals[1] >= c->sd_snd_cnt) m->sub_vals[1] = 0u;
+                    }
+                } else {
+                    uint8_t src = m->sub_vals[0];
+                    if (src == 0u) {
+                        uint8_t nxt = (uint8_t)(m->sub_vals[1] + 1u);
+                        if (nxt >= 3u) nxt = 0u;
+                        m->sub_vals[1] = nxt;
+                    } else if (src == 1u) {
+                        ensure_sd_snd_names(c);
+                        if (c->sd_snd_cnt > 0u) {
+                            uint8_t nxt = (uint8_t)(m->sub_vals[1] + 1u);
+                            if (nxt >= c->sd_snd_cnt) nxt = 0u;
+                            m->sub_vals[1] = nxt;
+                        } else {
+                            m->sub_vals[1] = 0u;
+                        }
+                    }
+                }
+                if (m->enabled && m->kind == KIND_V2 && m->addr) {
+                    sync_sub_config(m);
+                    if (m->sub_cfg_off) call_entry(m->addr + m->sub_cfg_off, 2);
+                    ml_log("mod_cfg", ((uint32_t)s << 8) | m->sub_vals[s]);
+                }
+                ((set_text_t)VIEW(MLV2_SET_TEXT))(
+                    (void *)(menu + 0x9350u + 2u * 0x1118u + 0xb60u),
+                    tr_text(m->sub_items[0].opts[m->sub_vals[0]], lang));
+                ((set_text_t)VIEW(MLV2_SET_TEXT))(
+                    (void *)(menu + 0x9350u + 3u * 0x1118u + 0xb60u),
+                    shutter_sound_opt_text(c, m, lang));
+                return 0;
+            }
             uint8_t nxt = (uint8_t)(m->sub_vals[s] + 1u);
             if (nxt >= m->sub_items[s].opt_count) nxt = 0u;
             m->sub_vals[s] = nxt;
@@ -1525,7 +1634,7 @@ static int core_before_enter(uint32_t menu, uint32_t leaf) {
             }
             uint32_t row = idx >= 12u ? idx - 12u : (idx >= 6u ? idx - 6u : idx);
             ((set_text_t)VIEW(MLV2_SET_TEXT))(
-                (void *)(menu + 0x9350u + row * 0x1118u + 0xb60u), tr_text(m->sub_items[s].opts[nxt], get_ui_lang(c)));
+                (void *)(menu + 0x9350u + row * 0x1118u + 0xb60u), tr_text(m->sub_items[s].opts[nxt], lang));
         }
         return 0;
     }

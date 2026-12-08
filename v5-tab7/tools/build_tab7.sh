@@ -180,7 +180,8 @@ check_elf_syms "$OUT/ss_2019.elf"
     --hook "0x0655a598:2de9f04184b0044602af0846:ss_event_hook" \
     --reloc-layout "$MLV2_SRC/reference_layout_ilce6400.txt" \
     --submenu-bss-off 0 --submenu-cfg ss_life \
-    --submenu-item "快門聲音:0:日文 Charo|冰冰冰 Bling|iPhone 快門|靜音關閉|原廠預設" \
+    --submenu-item "音效來源:0:內建|SD 卡|靜音關閉|原廠預設" \
+    --submenu-item "選擇音效:0:日文 Charo|冰冰冰 Bling|iPhone 快門|SD 音效 4|SD 音效 5" \
     --out "$OUT/release/ShutterSound_2019.mod" > "$OUT/ss_2019_pack.json"
 
 zig_cc "${common[@]}" -fpie -fvisibility=hidden -DLIBOBJ_2021 -DSS_EXTERNAL_PCM -I"$MODS_SRC" -c "$MODS_SRC/shutter_sound.c" -o "$OUT/ss_2021.o"
@@ -195,7 +196,8 @@ check_elf_syms "$OUT/ss_2021.elf"
     --hook "0x0655a528:2de9f04184b0044602af0846:ss_event_hook" \
     --reloc-layout "$MLV2_SRC/reference_layout_ilce6400.txt" \
     --submenu-bss-off 0 --submenu-cfg ss_life \
-    --submenu-item "快門聲音:0:日文 Charo|冰冰冰 Bling|iPhone 快門|靜音關閉|原廠預設" \
+    --submenu-item "音效來源:0:內建|SD 卡|靜音關閉|原廠預設" \
+    --submenu-item "選擇音效:0:日文 Charo|冰冰冰 Bling|iPhone 快門|SD 音效 4|SD 音效 5" \
     --out "$OUT/release/ShutterSound_2021.mod" > "$OUT/ss_2021_pack.json"
 
 # 7. Build RearLcd60fps.mod
