@@ -207,8 +207,10 @@ struct live_state {
     volatile uint32_t applied_seq;
     volatile uint32_t worker_started;
     volatile uint32_t isp_lock;       /* spinlock guarding apply_preset & keep_ec/keep_fc */
-    volatile uint32_t poweroff_latched; /* 1 once KEY_POWER_OFF restore fires -> block stale worker writes (Issue #34) */
     volatile uint32_t keep_active;    /* 1 when non-stock preset active -> guard FULL ISP vs RTOS overwrite */
+    volatile uint32_t powering_off;
+    uint8_t restore_registered;
+    uint8_t isp_dirty;
     volatile uint32_t keep_ec_pa;
     volatile uint32_t keep_fc_pa;
     volatile uint32_t keep_a0_pa;
@@ -234,7 +236,7 @@ struct live_state {
 };
 _Static_assert(sizeof(struct live_state) <= 45056u, "live_state exceeds --bss 45056");
 
-extern uint8_t __smod_bss[] __attribute__((visibility("hidden")));
+extern uint8_t __smod_bss[] __attribute__((visibility("hidden"), aligned(4)));
 #define LS ((volatile struct live_state *)__smod_bss)
 
 extern void live_orig_cs_action(void *view, int action_id) __attribute__((visibility("hidden")));
@@ -298,15 +300,15 @@ static int get_ui_lang(volatile struct live_state *s) {
     return s ? (int)s->ui_lang : LANG_ZH_TW;
 }
 
-static uint32_t fnv1a_32(const uint8_t *p, uint32_t n) {
-    uint32_t h = 2166136261u;
-    for (uint32_t i = 0; i < n; i++) {
-        h ^= p[i];
-        h *= 16777619u;
-    }
-    return h;
+#ifdef HOST_TEST
+long host_sc3(long n, long a, long b, long c);
+long host_sc6(long n, long a, long b, long c, long d, long e, long f);
+static long sc3(long n, long a, long b, long c) { return host_sc3(n, a, b, c); }
+static long sc6(long n, long a, long b, long c, long d, long e, long f) {
+    return host_sc6(n, a, b, c, d, e, f);
 }
-
+#define LUT_DSB() __sync_synchronize()
+#else
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;
     register long r7 __asm__("r7") = n;
@@ -321,6 +323,10 @@ static long sc6(long n, long a, long b, long c, long d, long e, long f) {
     __asm__ volatile("svc #0" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r5), "r"(r7) : "memory");
     return r0;
 }
+#define LUT_DSB() __asm__ volatile("dsb" ::: "memory")
+#endif
+
+#include "stock_isp_matrix.h"
 
 static void persist_trace(const char *tag, uint32_t v, int reset) {
     char buf[48];
@@ -678,62 +684,6 @@ static int read_table_u32(int fd, uint32_t pa, int n, uint32_t *dst) {
     return 1;
 }
 
-/* Structural validation for a live Sony BIONZ X Q10 3x3 color matrix (.bss, populated at runtime
- * from per-unit factory sensor calibration EEPROM, e.g. a0[0]=1267 [0x04f3] or 1241 [0x04d9]). */
-static int is_valid_q10_matrix(const int16_t m[9]) {
-    int any_nz = 0;
-    for (int r = 0; r < 3; r++) {
-        int32_t sum = 0;
-        for (int c = 0; c < 3; c++) {
-            int32_t v = (int32_t)m[r * 3 + c];
-            if (v < -3000 || v > 3000) return 0;
-            if (v != 0) any_nz = 1;
-            sum += v;
-        }
-        if (sum < 512 || sum > 1536) return 0; /* Q10 unity ~1024 +/- 50% (rejects 0 / junk) */
-    }
-    return any_nz;
-}
-
-static const char PERSIST_STOCK_MAT[] = "/tmp/a6400-stock-mat.bin";
-
-/* Factory stock A0 on Sony ILCE-6400 (per-unit calibration ~1241..1267 on R/B, ~1116 on G)
- * ALWAYS has cc_tuning == 0xffff (3D LUT OFF) and tight diagonal bounds that reject ALL 10
- * built-in film LUTs and custom LUTs if Sony's CamShadow persisted a LUT across power-off! */
-static int is_clean_factory_a0(const int16_t a0[9], uint16_t cc_val) {
-    if (cc_val != 0xffffu) return 0;
-    if (!is_valid_q10_matrix(a0)) return 0;
-    if (a0[0] < 1150 || a0[0] > 1330) return 0;
-    if (a0[4] < 1030 || a0[4] > 1210) return 0;
-    if (a0[8] < 1150 || a0[8] > 1330) return 0;
-    return 1;
-}
-
-static int load_persist_stock_mat(volatile struct live_state *s) {
-    int fd = (int)sc3(5, (long)PERSIST_STOCK_MAT, 0, 0);
-    if (fd < 0) return 0;
-    uint8_t b[64];
-    long r = sc3(3, fd, (long)b, 64);
-    sc3(6, fd, 0, 0);
-    if (r < 64 || b[0] != 'S' || b[1] != 'M' || b[2] != 'A' || b[3] != 'T') return 0;
-    uint32_t want = (uint32_t)b[60] | ((uint32_t)b[61] << 8) |
-                    ((uint32_t)b[62] << 16) | ((uint32_t)b[63] << 24);
-    if (fnv1a_32(b, 60u) != want) return 0;
-    int16_t a0[9], a1[9], b2[9];
-    for (int i = 0; i < 9; i++) {
-        a0[i] = (int16_t)((uint16_t)b[4 + i * 2] | ((uint16_t)b[5 + i * 2] << 8));
-        a1[i] = (int16_t)((uint16_t)b[22 + i * 2] | ((uint16_t)b[23 + i * 2] << 8));
-        b2[i] = (int16_t)((uint16_t)b[40 + i * 2] | ((uint16_t)b[41 + i * 2] << 8));
-    }
-    if (!is_clean_factory_a0(a0, 0xffffu) || !is_valid_q10_matrix(a1) || !is_valid_q10_matrix(b2)) return 0;
-    for (int i = 0; i < 9; i++) {
-        s->stock_a0[i] = a0[i];
-        s->stock_a1[i] = a1[i];
-        s->stock_b2[i] = b2[i];
-    }
-    return 1;
-}
-
 static void save_persist_stock_mat(volatile struct live_state *s) {
     uint8_t b[64];
     for (int i = 0; i < 64; i++) b[i] = 0u;
@@ -757,7 +707,7 @@ static void save_persist_stock_mat(volatile struct live_state *s) {
 }
 
 static void snapshot_stock_matrices(int fd, const struct isp_pa_set *p, volatile struct live_state *s) {
-    if (load_persist_stock_mat(s)) {
+    if (load_persist_stock_mat(s->stock_a0, s->stock_a1, s->stock_b2)) {
         s->stock_mat_ok = 1u;
         log_line("stock_mat_disk", (uint32_t)(uint16_t)s->stock_a0[0]);
         return;
@@ -996,12 +946,12 @@ static const struct isp_pa_set *resolve_isp_profile(int fd, volatile struct live
     return 0;
 }
 
-static void write_table(int fd, uint32_t pa, int n, int sz, const void *src) {
-    if (!pa) return;
+static int write_table(int fd, uint32_t pa, int n, int sz, const void *src) {
+    if (!pa) return 1;
     uint32_t base = pa & ~0xfffu, off = pa & 0xfffu;
-    if (off + (uint32_t)(n * sz) > 4096u) return;
+    if (off + (uint32_t)(n * sz) > 4096u) return 0;
     long m = sc6(192, 0, 4096, 3, 1, fd, (long)(base >> 12));
-    if ((uint32_t)m >= 0xfffff000u || m == 0) return;
+    if ((uint32_t)m >= 0xfffff000u || m == 0) return 0;
     volatile uint8_t *dst = (volatile uint8_t *)(m + off);
     if (sz == 4) {
         const uint32_t *s32 = (const uint32_t *)src;
@@ -1010,8 +960,12 @@ static void write_table(int fd, uint32_t pa, int n, int sz, const void *src) {
         const uint16_t *s16 = (const uint16_t *)src;
         for (int i = 0; i < n; i++) ((volatile uint16_t *)dst)[i] = s16[i];
     }
-    __asm__ volatile("dsb" ::: "memory");
+    LUT_DSB();
+    int ok = 1;
+    const uint8_t *expected = (const uint8_t *)src;
+    for (int i = 0; i < n * sz; i++) ok &= dst[i] == expected[i];
     sc3(91, m, 4096, 0);
+    return ok;
 }
 
 static uint32_t readback_u16_idx(int fd, uint32_t pa, uint32_t idx) {
@@ -1095,40 +1049,49 @@ static uint8_t scale_lut_byte(int8_t sv, uint8_t strength) {
     return (uint8_t)(sv >> 2);
 }
 
-static void write_refadr_bytes(int fd, uint32_t ref_pa, const uint8_t *lut, uint8_t strength) {
+static int write_refadr_bytes(int fd, uint32_t ref_pa, const uint8_t *lut, uint8_t strength) {
     uint32_t base = ref_pa & ~0xfffu, off = ref_pa & 0xfffu;
     uint32_t first = 4096u - off;
     if (first > 1215u) first = 1215u;
     long m0 = sc6(192, 0, 4096, 3, 1, fd, (long)(base >> 12));
-    if ((uint32_t)m0 >= 0xfffff000u || m0 == 0) return;
+    if ((uint32_t)m0 >= 0xfffff000u || m0 == 0) return 0;
     for (uint32_t i = 0; i < first; i++) {
         ((volatile uint8_t *)(m0 + off))[i] = lut ? scale_lut_byte((int8_t)lut[i], strength) : 0u;
     }
-    __asm__ volatile("dsb" ::: "memory");
+    LUT_DSB();
+    int ok = 1;
+    for (uint32_t i = 0; i < first; i++) {
+        uint8_t expected = lut ? scale_lut_byte((int8_t)lut[i], strength) : 0u;
+        ok &= ((const volatile uint8_t *)(m0 + off))[i] == expected;
+    }
     sc3(91, m0, 4096, 0);
     if (first < 1215u) {
         long m1 = sc6(192, 0, 4096, 3, 1, fd, (long)((base + 4096u) >> 12));
-        if ((uint32_t)m1 >= 0xfffff000u || m1 == 0) return;
+        if ((uint32_t)m1 >= 0xfffff000u || m1 == 0) return 0;
         for (uint32_t i = first; i < 1215u; i++) {
             ((volatile uint8_t *)m1)[i - first] = lut ? scale_lut_byte((int8_t)lut[i], strength) : 0u;
         }
-        __asm__ volatile("dsb" ::: "memory");
+        LUT_DSB();
+        for (uint32_t i = first; i < 1215u; i++) {
+            uint8_t expected = lut ? scale_lut_byte((int8_t)lut[i], strength) : 0u;
+            ok &= ((const volatile uint8_t *)m1)[i - first] == expected;
+        }
         sc3(91, m1, 4096, 0);
     }
+    return ok;
 }
 
-static void write_refadr(int fd, const struct isp_pa_set *p, int on, const uint8_t *lut, uint8_t strength) {
-    if (!p->refadr0_pa) return; /* Tier-2 unknown sub-rev: safely skip RefAdr write */
+static int write_refadr(int fd, const struct isp_pa_set *p, int on, const uint8_t *lut, uint8_t strength) {
+    if (on && !p->refadr0_pa) return 1;
     uint16_t cc_val = on ? 0x0000u : 0xffffu;
     if (on) {
         /* When on=1 and lut==NULL (e.g. Tri-X 400 B&W), write zero deltas and keep cc_tuning=0x0000
          * so scrolling between built-in LUTs never toggles Sony's hardware 3D-LUT block OFF/ON. */
-        write_refadr_bytes(fd, p->refadr0_pa, lut, strength);
-        write_table(fd, p->cc_tuning_pa, 1, 2, &cc_val);
-    } else {
-        write_table(fd, p->cc_tuning_pa, 1, 2, &cc_val);
-        write_refadr_bytes(fd, p->refadr0_pa, 0, 0);
+        return write_refadr_bytes(fd, p->refadr0_pa, lut, strength) &&
+               write_table(fd, p->cc_tuning_pa, 1, 2, &cc_val);
     }
+    int ok = write_table(fd, p->cc_tuning_pa, 1, 2, &cc_val);
+    return (!p->refadr0_pa || write_refadr_bytes(fd, p->refadr0_pa, 0, 0)) && ok;
 }
 
 static uint32_t current_preset_idx(volatile struct live_state *s) {
@@ -1174,75 +1137,92 @@ static void update_status(volatile struct live_state *s, uint32_t idx) {
     s->status[i] = '\0';
 }
 
-static const char POFF_CB_PATH[] = "/tmp_bt/mods/lut_poff.ptr";
+#include "lut_restore.h"
 
-/* Synchronous stock ISP restore invoked by ShutterSound's EventManager::push hook on
- * KEY_POWER_OFF (0x15010012) BEFORE Sony's shutdown handler saves CamShadow to Backup.bin! */
-static void live_poweroff_restore(void) {
+static int restore_stock_tables(int fd, const struct isp_pa_set *pa, volatile struct live_state *s) {
+    int16_t a0[9], a1[9], b2[9];
+    for (int i = 0; i < 9; i++) {
+        a0[i] = s->stock_mat_ok ? s->stock_a0[i] : COLOR_A0_STOCK[i];
+        a1[i] = s->stock_mat_ok ? s->stock_a1[i] : COLOR_A1_STOCK[i];
+        b2[i] = s->stock_mat_ok ? s->stock_b2[i] : COLOR_B2_STOCK[i];
+    }
+    int ok = write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
+    ok &= write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
+    ok &= write_table(fd, pa->color_a0_pa, 9, 2, a0);
+    ok &= write_table(fd, pa->color_a1_pa, 9, 2, a1);
+    ok &= write_table(fd, pa->color_b2_pa, 9, 2, b2);
+    ok &= write_refadr(fd, pa, 0, 0, 0);
+    return ok;
+}
+
+static int restore_live_isp(int force) {
     volatile struct live_state *s = LS;
-    /* Issue #34: Latch poweroff_latched BEFORE locking so any debouncing/waking worker or
-     * shutdown-triggered live_cs_exit cannot overwrite the restored stock ISP! */
-    __atomic_store_n(&s->poweroff_latched, 1u, __ATOMIC_RELEASE);
+    /* Do not race a writer if the event thread has to return before it finishes. */
+    for (int attempt = 0; __sync_lock_test_and_set(&s->isp_lock, 1u); attempt++) {
+        if (attempt == 100) return -1;
+        lut_msleep(5u);
+    }
     __atomic_store_n(&s->keep_active, 0u, __ATOMIC_RELEASE);
-    __sync_synchronize();
-    const struct isp_pa_set *pa = 0;
-    if (s->isp_profile == 1u) pa = &ISP_PROFILES[0];
-    else if (s->isp_profile == 2u) pa = &ISP_PROFILES[1];
-    else if (s->isp_profile == 3u) pa = (const struct isp_pa_set *)&s->dyn_pa;
-    if (!pa) return;
-    /* Spin on isp_lock (max ~25ms) so any in-flight apply_preset completes before stock write */
-    int got_lock = 0;
-    for (int tries = 0; tries < 250; tries++) {
-        if (!__sync_lock_test_and_set(&s->isp_lock, 1u)) { got_lock = 1; break; }
-        struct { long tv_sec; long tv_nsec; } ts = { 0, 100000L };
-        sc3(162 /* nanosleep */, (long)&ts, 0, 0);
-    }
-    uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
-    __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
-    int fd = (int)sc3(5, (long)"/dev/mem", 2 /* O_RDWR */, 0);
-    if (fd >= 0) {
-        int16_t a0[9], a1[9], b2[9];
-        for (int i = 0; i < 9; i++) {
-            a0[i] = s->stock_mat_ok ? s->stock_a0[i] : COLOR_A0_STOCK[i];
-            a1[i] = s->stock_mat_ok ? s->stock_a1[i] : COLOR_A1_STOCK[i];
-            b2[i] = s->stock_mat_ok ? s->stock_b2[i] : COLOR_B2_STOCK[i];
+    uint32_t pending = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+    __atomic_store_n(&s->applied_seq, pending, __ATOMIC_RELEASE);
+
+    int ok = 1;
+    if (s->isp_dirty || force) {
+        ok = 0;
+        const struct isp_pa_set *pa = 0;
+        if (s->isp_profile == 1u) pa = &ISP_PROFILES[0];
+        else if (s->isp_profile == 2u) pa = &ISP_PROFILES[1];
+        else if (s->isp_profile == 3u) pa = (const struct isp_pa_set *)&s->dyn_pa;
+        int fd = pa ? (int)sc3(5, (long)"/dev/mem", 2, 0) : -1;
+        if (fd >= 0) {
+            s->isp_dirty = 1u;
+            ok = restore_stock_tables(fd, pa, s);
+            if (force && (!pa->color_a0_pa || !pa->refadr0_pa)) ok = 0;
+            if (ok) s->isp_dirty = 0u;
+            sc3(6, fd, 0, 0);
         }
-        write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
-        write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
-        write_table(fd, pa->color_a0_pa, 9, 2, a0);
-        write_table(fd, pa->color_a1_pa, 9, 2, a1);
-        write_table(fd, pa->color_b2_pa, 9, 2, b2);
-        write_refadr(fd, pa, 0, 0, 0);
-        sc3(6, fd, 0, 0);
-        log_line("poweroff_stock_ok", (uint32_t)(uint16_t)a0[0]);
-        persist_trace("poweroff_stock_ok", (uint32_t)(uint16_t)a0[0], 0);
     }
-    if (got_lock) __sync_lock_release(&s->isp_lock);
+    __sync_lock_release(&s->isp_lock);
+    return ok;
 }
 
-static void publish_poweroff_cb(int active) {
-    if (!active) {
-        sc3(10 /* unlink */, (long)POFF_CB_PATH, 0, 0);
-        return;
-    }
-    uint32_t rec[2];
-    rec[0] = 0x504f4646u; /* "POFF" */
+static int live_reset_restore(void) { return restore_live_isp(1) > 0; }
+
+static int live_poweroff_restore(void) {
+    __atomic_store_n(&LS->powering_off, 1u, __ATOMIC_RELEASE);
+    int rc = restore_live_isp(0);
+    const char *tag = rc > 0 ? "poweroff_stock_ok" : "poweroff_stock_err";
+    if (rc > 0) sc3(10 /* unlink */, (long)LUT_RESTORE_PATH, 0, 0);
+    log_line(tag, (uint32_t)rc);
+    persist_trace(tag, (uint32_t)rc, 0);
+    return rc;
+}
+
+static int publish_poweroff_cb(void) {
+    static const char tmp_path[] = LUT_RESTORE_PATH ".new";
+    uint32_t rec[3];
+    rec[0] = LUT_RESTORE_MAGIC;
     rec[1] = (uint32_t)(uintptr_t)&live_poweroff_restore;
-    int fd = (int)sc3(5, (long)POFF_CB_PATH, 0x241, 0644);
-    if (fd >= 0) {
-        sc3(4, fd, (long)rec, 8);
-        sc3(6, fd, 0, 0);
-    }
+    rec[2] = (uint32_t)(uintptr_t)&live_reset_restore;
+    int fd = (int)sc3(5, (long)tmp_path, 0x241, 0644);
+    if (fd < 0) return 0;
+    long written = sc3(4, fd, (long)rec, sizeof(rec));
+    sc3(6, fd, 0, 0);
+    return written == (long)sizeof(rec) && sc3(38 /* rename */, (long)tmp_path, (long)LUT_RESTORE_PATH, 0) == 0;
 }
 
-static void apply_preset(volatile struct live_state *s) {
+static void apply_preset(volatile struct live_state *s, int queued) {
     while (__sync_lock_test_and_set(&s->isp_lock, 1u)) {
+        if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) return;
         lut_msleep(1u);
     }
-    if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
+    uint32_t pending = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+    if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE) ||
+        (queued && pending == __atomic_load_n(&s->applied_seq, __ATOMIC_ACQUIRE))) {
         __sync_lock_release(&s->isp_lock);
         return;
     }
+    __atomic_store_n(&s->applied_seq, pending, __ATOMIC_RELEASE);
     uint32_t idx = current_preset_idx(s);
     update_status(s, idx);
     s->isp_ok = 0u;
@@ -1259,7 +1239,7 @@ static void apply_preset(volatile struct live_state *s) {
 
     const struct isp_pa_set *pa = resolve_isp_profile(fd, s);
     if (!pa) {
-        s->keep_active = 0u;
+        __atomic_store_n(&s->keep_active, 0u, __ATOMIC_RELEASE);
         sc3(6, fd, 0, 0);
         __sync_lock_release(&s->isp_lock);
         return;
@@ -1280,18 +1260,23 @@ static void apply_preset(volatile struct live_state *s) {
         base_b2[i] = s->stock_mat_ok ? s->stock_b2[i] : COLOR_B2_STOCK[i];
     }
 
+    if (!s->restore_registered) s->restore_registered = (uint8_t)publish_poweroff_cb();
+    if (!s->restore_registered ||
+        sc3(33 /* access */, (long)LUT_SHUTDOWN_PATH, 0, 0) == 0 ||
+        sc3(33 /* access */, (long)LUT_RESET_LOCK_PATH, 0, 0) == 0 ||
+        __atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) {
+        if (!s->restore_registered) log_line("restore_register_err", 0);
+        sc3(6, fd, 0, 0);
+        __sync_lock_release(&s->isp_lock);
+        return;
+    }
+    s->isp_dirty = 1u;
     if (idx == 0u && all_zero) {
-        s->keep_active = 0u;
-        write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
-        write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
-        write_table(fd, pa->color_a0_pa, 9, 2, base_a0);
-        write_table(fd, pa->color_a1_pa, 9, 2, base_a1);
-        write_table(fd, pa->color_b2_pa, 9, 2, base_b2);
-        write_refadr(fd, pa, 0, 0, 0);
-        publish_poweroff_cb(0);
+        __atomic_store_n(&s->keep_active, 0u, __ATOMIC_RELEASE);
+        s->isp_ok = (uint8_t)restore_stock_tables(fd, pa, s);
+        if (s->isp_ok) s->isp_dirty = 0u;
         s->last_fc32_exp = FC_GAMMA_STOCK[32];
         s->last_fc32_got = readback_fc0(fd, pa->fc_gamma_pa);
-        s->isp_ok = (s->last_fc32_got == s->last_fc32_exp) ? 1u : 0u;
     } else {
         int is_custom = (idx >= LIVE_N_PRESETS && (idx - LIVE_N_PRESETS) < s->custom_cnt);
         const struct custom_lut_file *cl = is_custom
@@ -1360,7 +1345,7 @@ static void apply_preset(volatile struct live_state *s) {
         s->keep_ref_on = (uint32_t)ref_on;
         s->keep_ref_chk_idx = (uint16_t)chk_idx;
         s->keep_ref_chk_val = chk_val;
-        s->keep_active = 1u;
+        __atomic_store_n(&s->keep_active, 1u, __ATOMIC_RELEASE);
 
         write_table(fd, pa->ec_gamma_pa, 96, 4, ec_buf);
         write_table(fd, pa->fc_gamma_pa, 96, 2, fc_buf);
@@ -1368,7 +1353,6 @@ static void apply_preset(volatile struct live_state *s) {
         write_table(fd, pa->color_a1_pa, 9, 2, a1_buf);
         write_table(fd, pa->color_b2_pa, 9, 2, b2_buf);
         write_refadr(fd, pa, ref_on, ref_src, s->strength);
-        publish_poweroff_cb(1);
         s->last_fc32_exp = fc_buf[32];
         s->last_fc32_got = readback_fc0(fd, pa->fc_gamma_pa);
         s->isp_ok = (s->last_fc32_got == s->last_fc32_exp) ? 1u : 0u;
@@ -1381,34 +1365,29 @@ static void *isp_worker_thread(void *arg) {
     (void)arg;
     volatile struct live_state *s = LS;
     for (;;) {
-        if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
-            lut_msleep(60u);
-            continue;
-        }
+        if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) break;
         uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
         uint32_t a = __atomic_load_n(&s->applied_seq, __ATOMIC_ACQUIRE);
         if (p != a) {
             /* Sliding 35ms debounce: coalesce rapid dial/up/down bursts cleanly without blocking UI */
             lut_msleep(35u);
             for (int w = 0; w < 2; w++) {
-                if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) break;
+                if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) break;
                 uint32_t p2 = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
                 if (p2 == p) break;
                 p = p2;
                 lut_msleep(25u);
             }
-            if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) continue;
-            p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
-            apply_preset(s);
-            __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+            apply_preset(s, 1);
             continue;
         }
-        if (!__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE) &&
+        if (!__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE) &&
             __atomic_load_n(&s->keep_active, __ATOMIC_ACQUIRE) &&
             s->keep_ec_pa != 0u && s->keep_fc_pa != 0u &&
             !__sync_lock_test_and_set(&s->isp_lock, 1u)) {
-            if (!__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE) &&
-                s->keep_active && s->keep_ec_pa && s->keep_fc_pa) {
+            if (!__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE) &&
+                __atomic_load_n(&s->keep_active, __ATOMIC_ACQUIRE) &&
+                s->keep_ec_pa && s->keep_fc_pa) {
                 int fd = (int)sc3(5, (long)"/dev/mem", 2 /* O_RDWR */, 0);
                 if (fd >= 0) {
                     uint32_t drift = 0u;
@@ -1476,6 +1455,7 @@ static void *isp_worker_thread(void *arg) {
         }
         lut_msleep(s->active ? 45u : 60u);
     }
+    __atomic_store_n(&s->worker_started, 0u, __ATOMIC_RELEASE);
     return (void *)0;
 }
 
@@ -1765,7 +1745,9 @@ void live_cs_exit(void *view) {
     volatile struct live_state *s = LS;
     if (view && s->magic == LIVE_MAGIC && s->active) {
         restore_7slot_layout(view, s);
-        if (s->cancelled) {
+        if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) {
+            log_line("exit_skip_poff", current_preset_idx(s));
+        } else if (s->cancelled) {
             s->cursor     = s->orig_cursor;
             s->contrast   = s->orig_contrast;
             s->shadows    = s->orig_shadows;
@@ -1774,18 +1756,14 @@ void live_cs_exit(void *view) {
             s->warmth     = s->orig_warmth;
             s->tint       = s->orig_tint;
             s->strength   = s->orig_strength;
-            uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
-            apply_preset(s);
-            __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+            apply_preset(s, 0);
             log_line("cancel_restore", current_preset_idx(s));
         } else if (!s->confirmed) {
             /* Exited via Shutter half-press / mode dial without pressing MENU:
              * auto-confirm & lock in the previewed LUT so captured photos ALWAYS match preview! */
             s->confirmed = 1u;
             ensure_isp_worker(s);
-            uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
-            apply_preset(s);
-            __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+            apply_preset(s, 0);
             save_persist_recipe(s);
             log_line("shutter_lock", current_preset_idx(s));
             persist_trace("shutter_lock", current_preset_idx(s), 0);
@@ -1842,7 +1820,7 @@ void live_cs_action(void *view, int action_id) {
                     if (s->worker_started) {
                         __atomic_add_fetch(&s->pending_seq, 1u, __ATOMIC_SEQ_CST);
                     } else {
-                        apply_preset(s);
+                        apply_preset(s, 0);
                     }
                     log_line("preset", current_preset_idx(s));
                 }
@@ -1889,7 +1867,7 @@ void live_cs_action(void *view, int action_id) {
             if (s->worker_started) {
                 __atomic_add_fetch(&s->pending_seq, 1u, __ATOMIC_SEQ_CST);
             } else {
-                apply_preset(s);
+                apply_preset(s, 0);
             }
             refresh_lut_ui(view, s, 0);
             log_line("adj7", ((uint32_t)a << 8) | (uint32_t)s->strength);
@@ -1901,9 +1879,7 @@ void live_cs_action(void *view, int action_id) {
         /* OK / Center: confirm, persist 32-byte 7-slot recipe, sync ISP write & keepalive, & close */
         s->confirmed = 1u;
         ensure_isp_worker(s);
-        uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
-        apply_preset(s);
-        __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+        apply_preset(s, 0);
         save_persist_recipe(s);
         uint32_t idx = current_preset_idx(s);
         uint32_t ap = (idx << 24) | ((uint32_t)s->isp_profile << 16) |
@@ -1935,6 +1911,7 @@ __attribute__((section(".text.arri_life"), used))
 void live_life(int on) {
     (void)on;
     volatile struct live_state *s = LS;
+    if (__atomic_load_n(&s->powering_off, __ATOMIC_ACQUIRE)) return;
     /* NOTE: live_life() is only called when user presses OK in Tab 7 (ViewSettingMenu),
      * so ViewCreativeStyle is not on screen. Never lock out re-open if a prior openView
      * was rejected (e.g. Picture Profile/Effect active) or exited via shutter/mode dial! */
@@ -1964,13 +1941,12 @@ void live_life(int on) {
     s->cancelled  = 0u;
     s->adj_slot   = 0u;
     s->geom_saved = 0u;
-    __atomic_store_n(&s->poweroff_latched, 0u, __ATOMIC_RELEASE);
     s->active     = 1u;
     /* Never stay permanently latched at 0xff across opens; allow re-probing /dev/mem cleanly */
     if (s->isp_profile == 0xffu) s->isp_profile = 0u;
     persist_trace("live_enter", s->cursor, 1);
     ensure_isp_worker(s);
-    apply_preset(s);
+    apply_preset(s, 0);
     __sync_synchronize();
     s->magic = LIVE_MAGIC;
     uint32_t meta = (current_preset_idx(s) << 16) | ((uint32_t)s->isp_profile << 8) | (uint32_t)s->isp_ok;
