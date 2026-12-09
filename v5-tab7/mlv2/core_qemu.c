@@ -239,6 +239,7 @@ static const char *tr_text(const char *s, int lang) {
     if (!ml_strcmp(s, "選擇音效"))       return lang == LANG_ZH_CN ? "选择音效" : "Select Sound";
     if (!ml_strcmp(s, "內建"))           return lang == LANG_ZH_CN ? "内置" : "Built-in";
     if (!ml_strcmp(s, "SD 卡"))          return lang == LANG_ZH_CN ? "SD 卡" : "SD Card";
+    if (!ml_strcmp(s, "解鎖 S-Log / PP")) return lang == LANG_ZH_CN ? "解锁 S-Log / PP" : "S-Log / PP Unlock";
     if (!ml_strcmp(s, "分頁圖示外觀"))   return lang == LANG_ZH_CN ? "分页图标外观" : "Mods Tab Icon";
     if (!ml_strcmp(s, "選單全觸控"))     return lang == LANG_ZH_CN ? "菜单全触控" : "Menu Touch";
     if (!ml_strcmp(s, "螢幕 60fps"))     return lang == LANG_ZH_CN ? "屏幕 60fps" : "Rear LCD 60fps";

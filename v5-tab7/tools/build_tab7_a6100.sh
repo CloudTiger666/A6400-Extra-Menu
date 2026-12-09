@@ -190,8 +190,10 @@ for rev in 2019 2021; do
         --hook "0x05eb6c30:b0b582b0054602af0c464068:ss_sound_hook" \
         --hook "${SS_EV_VA}:2de9f04184b0044602af0846:ss_event_hook" \
         --reloc-layout "$LAYOUT" \
+        --no-reloc 0x0b070302 \
         --submenu-bss-off 0 --submenu-cfg ss_life \
-        --submenu-item "快門聲音:0:日文 Charo|冰冰冰 Bling|iPhone 快門|靜音關閉|原廠預設" \
+        --submenu-item "音效來源:0:內建|SD 卡|靜音關閉|原廠預設" \
+        --submenu-item "選擇音效:0:日文 Charo|冰冰冰 Bling|iPhone 快門|SD 音效 4|SD 音效 5" \
         --out "$OUT/ShutterSound_${rev}.mod" > "$OUT/ss_${rev}_pack.json"
 done
 
@@ -263,6 +265,15 @@ check_elf_syms "$OUT/dcal.elf"
     --submenu-item "螢幕校色:4:Apple P3 去綠|D65 標準中性|暖調電影屏|戶外鮮豔|原廠預設" \
     --out "$OUT/DisplayCal.mod" > "$OUT/dcal_pack.json"
 
+# 10b. Build A6100_PP_Unlock.mod (100% RAM-only S-Log / Picture Profile + Gamma Display Assist, 2019+2021 universal, hooks=0)
+zig_cc $COMMON -fpie -fvisibility=hidden -DTARGET_A6100 -I"$MODS_SRC" -c "$MODS_SRC/a6100_pp_unlock.c" -o "$OUT/pp_unlock.o"
+check_relocs_and_syms "$OUT/pp_unlock.o"
+zig_ld --build-id=none --no-gc-sections -T "$MLV2_SRC/mod_v2.ld" "$OUT/pp_unlock.o" -o "$OUT/pp_unlock.elf"
+check_elf_syms "$OUT/pp_unlock.elf"
+"$PY" "$TOOLS_DIR/pack_mod_v2.py" --elf "$OUT/pp_unlock.elf" --name "解鎖 S-Log / PP" \
+    --on pp_on --off pp_off --bss 1024 \
+    --out "$OUT/A6100_PP_Unlock.mod" > "$OUT/pp_unlock_pack.json"
+
 # 11. Build freekb.elf & reset_stock_isp.elf helpers
 zig_cc -target arm-linux-musleabi -static -Os -s -ffunction-sections -fdata-sections -Wl,--gc-sections \
     -Wall -Wextra -Werror -mcpu=cortex_a5-neon -mfloat-abi=softfp \
@@ -274,7 +285,7 @@ zig_cc -target arm-linux-gnueabi -mcpu=cortex_a5-neon -mfloat-abi=softfp \
     -I"$MODS_SRC" "$TOOLS_DIR/reset_stock_isp.c" -o "$OUT/reset_stock_isp.elf"
 
 # 12. Verify NO NEON across all compiled ELFs and C objects
-for f in "$MLV2_OUT"/*.elf "$OUT"/*.elf "$MLV2_OUT"/core.o "$OUT"/mtl.o "$OUT"/live.o "$OUT"/sdpack.o "$OUT"/ss_2019.o "$OUT"/ss_2021.o "$OUT"/rear_lcd_60fps.o "$OUT"/wifi_5ghz.o "$OUT"/pf.o "$OUT"/dcal.o; do
+for f in "$MLV2_OUT"/*.elf "$OUT"/*.elf "$MLV2_OUT"/core.o "$OUT"/mtl.o "$OUT"/live.o "$OUT"/sdpack.o "$OUT"/ss_2019.o "$OUT"/ss_2021.o "$OUT"/rear_lcd_60fps.o "$OUT"/wifi_5ghz.o "$OUT"/pf.o "$OUT"/dcal.o "$OUT"/pp_unlock.o; do
     check_no_neon "$f"
 done
 
