@@ -207,6 +207,7 @@ struct live_state {
     volatile uint32_t applied_seq;
     volatile uint32_t worker_started;
     volatile uint32_t isp_lock;       /* spinlock guarding apply_preset & keep_ec/keep_fc */
+    volatile uint32_t poweroff_latched; /* 1 once KEY_POWER_OFF restore fires -> block stale worker writes (Issue #34) */
     volatile uint32_t keep_active;    /* 1 when non-stock preset active -> guard FULL ISP vs RTOS overwrite */
     volatile uint32_t keep_ec_pa;
     volatile uint32_t keep_fc_pa;
@@ -1179,20 +1180,25 @@ static const char POFF_CB_PATH[] = "/tmp_bt/mods/lut_poff.ptr";
  * KEY_POWER_OFF (0x15010012) BEFORE Sony's shutdown handler saves CamShadow to Backup.bin! */
 static void live_poweroff_restore(void) {
     volatile struct live_state *s = LS;
-    s->keep_active = 0u;
+    /* Issue #34: Latch poweroff_latched BEFORE locking so any debouncing/waking worker or
+     * shutdown-triggered live_cs_exit cannot overwrite the restored stock ISP! */
+    __atomic_store_n(&s->poweroff_latched, 1u, __ATOMIC_RELEASE);
+    __atomic_store_n(&s->keep_active, 0u, __ATOMIC_RELEASE);
     __sync_synchronize();
     const struct isp_pa_set *pa = 0;
     if (s->isp_profile == 1u) pa = &ISP_PROFILES[0];
     else if (s->isp_profile == 2u) pa = &ISP_PROFILES[1];
     else if (s->isp_profile == 3u) pa = (const struct isp_pa_set *)&s->dyn_pa;
     if (!pa) return;
-    /* Brief spin on isp_lock (max ~5ms) so we never race with isp_worker_thread */
+    /* Spin on isp_lock (max ~25ms) so any in-flight apply_preset completes before stock write */
     int got_lock = 0;
-    for (int tries = 0; tries < 50; tries++) {
+    for (int tries = 0; tries < 250; tries++) {
         if (!__sync_lock_test_and_set(&s->isp_lock, 1u)) { got_lock = 1; break; }
         struct { long tv_sec; long tv_nsec; } ts = { 0, 100000L };
         sc3(162 /* nanosleep */, (long)&ts, 0, 0);
     }
+    uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+    __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
     int fd = (int)sc3(5, (long)"/dev/mem", 2 /* O_RDWR */, 0);
     if (fd >= 0) {
         int16_t a0[9], a1[9], b2[9];
@@ -1232,6 +1238,10 @@ static void publish_poweroff_cb(int active) {
 static void apply_preset(volatile struct live_state *s) {
     while (__sync_lock_test_and_set(&s->isp_lock, 1u)) {
         lut_msleep(1u);
+    }
+    if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
+        __sync_lock_release(&s->isp_lock);
+        return;
     }
     uint32_t idx = current_preset_idx(s);
     update_status(s, idx);
@@ -1371,26 +1381,34 @@ static void *isp_worker_thread(void *arg) {
     (void)arg;
     volatile struct live_state *s = LS;
     for (;;) {
+        if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
+            lut_msleep(60u);
+            continue;
+        }
         uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
         uint32_t a = __atomic_load_n(&s->applied_seq, __ATOMIC_ACQUIRE);
         if (p != a) {
             /* Sliding 35ms debounce: coalesce rapid dial/up/down bursts cleanly without blocking UI */
             lut_msleep(35u);
             for (int w = 0; w < 2; w++) {
+                if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) break;
                 uint32_t p2 = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
                 if (p2 == p) break;
                 p = p2;
                 lut_msleep(25u);
             }
+            if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) continue;
             p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
             apply_preset(s);
             __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
             continue;
         }
-        if (__atomic_load_n(&s->keep_active, __ATOMIC_ACQUIRE) &&
+        if (!__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE) &&
+            __atomic_load_n(&s->keep_active, __ATOMIC_ACQUIRE) &&
             s->keep_ec_pa != 0u && s->keep_fc_pa != 0u &&
             !__sync_lock_test_and_set(&s->isp_lock, 1u)) {
-            if (s->keep_active && s->keep_ec_pa && s->keep_fc_pa) {
+            if (!__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE) &&
+                s->keep_active && s->keep_ec_pa && s->keep_fc_pa) {
                 int fd = (int)sc3(5, (long)"/dev/mem", 2 /* O_RDWR */, 0);
                 if (fd >= 0) {
                     uint32_t drift = 0u;
@@ -1946,6 +1964,7 @@ void live_life(int on) {
     s->cancelled  = 0u;
     s->adj_slot   = 0u;
     s->geom_saved = 0u;
+    __atomic_store_n(&s->poweroff_latched, 0u, __ATOMIC_RELEASE);
     s->active     = 1u;
     /* Never stay permanently latched at 0xff across opens; allow re-probing /dev/mem cleanly */
     if (s->isp_profile == 0xffu) s->isp_profile = 0u;

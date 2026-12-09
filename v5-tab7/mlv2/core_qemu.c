@@ -1140,7 +1140,12 @@ static void refresh_rows(Ctx *c, uint32_t menu, int clear_unused) {
                     set_text((void *)(btn + 0xb60u), "");
                 } else if (idx == 1u) {
                     set_text((void *)(btn + 0x7c8u), s_stat);
-                    set_text((void *)(btn + 0xb60u), state_text(m, lang));
+                    const char *st = is_shutter_sub_mod(m)
+                        ? ((m->enabled && m->sub_vals[0] < 3u)
+                               ? (lang == LANG_ZH_TW ? "開啟" : (lang == LANG_ZH_CN ? "开启" : "ON"))
+                               : (lang == LANG_ZH_TW ? "關閉" : (lang == LANG_ZH_CN ? "关闭" : "OFF")))
+                        : state_text(m, lang);
+                    set_text((void *)(btn + 0xb60u), st);
                 } else {
                     uint32_t s = idx - 2u;
                     uint8_t v = m->sub_vals[s] < m->sub_items[s].opt_count ? m->sub_vals[s] : 0u;
@@ -1573,13 +1578,41 @@ static int core_before_enter(uint32_t menu, uint32_t leaf) {
             return 0;
         }
         if (idx == 1u) {
+            int lang = get_ui_lang(c);
+            if (is_shutter_sub_mod(m) && m->enabled && m->hook_count > 0u) {
+                /* Issue #34: Never unload ShutterSound.mod when turning off Shutter Sound via Row 1!
+                 * Keep ss_event_hook alive (LUT hotkey + KEY_POWER_OFF stock ISP restore) by toggling
+                 * into stock-sound passthrough (src=3) or back to built-in (src=0). */
+                if (m->sub_vals[0] < 3u) {
+                    m->sub_vals[0] = 3u;
+                } else {
+                    m->sub_vals[0] = 0u;
+                    if (m->sub_vals[1] >= 3u) m->sub_vals[1] = 0u;
+                }
+                if (m->kind == KIND_V2 && m->addr) {
+                    sync_sub_config(m);
+                    if (m->sub_cfg_off) call_entry(m->addr + m->sub_cfg_off, 2);
+                    ml_log("ss_pass", m->sub_vals[0]);
+                }
+                const char *st = (m->sub_vals[0] < 3u)
+                    ? (lang == LANG_ZH_TW ? "開啟" : (lang == LANG_ZH_CN ? "开启" : "ON"))
+                    : (lang == LANG_ZH_TW ? "關閉" : (lang == LANG_ZH_CN ? "关闭" : "OFF"));
+                ((set_text_t)VIEW(MLV2_SET_TEXT))((void *)(menu + 0x9350u + 1u * 0x1118u + 0xb60u), st);
+                ((set_text_t)VIEW(MLV2_SET_TEXT))(
+                    (void *)(menu + 0x9350u + 2u * 0x1118u + 0xb60u),
+                    tr_text(m->sub_items[0].opts[m->sub_vals[0]], lang));
+                ((set_text_t)VIEW(MLV2_SET_TEXT))(
+                    (void *)(menu + 0x9350u + 3u * 0x1118u + 0xb60u),
+                    shutter_sound_opt_text(c, m, lang));
+                return 0;
+            }
             if (!m->enabled && m->folder[0]) {
                 for (uint32_t i = 0; i < c->mod_count; i++)
                     if (&c->mods[i] != m && c->mods[i].enabled && !ml_strcmp(c->mods[i].folder, m->folder))
                         toggle(&c->mods[i]);
             }
             toggle(m);
-            ((set_text_t)VIEW(MLV2_SET_TEXT))((void *)(menu + 0x9350u + 1u * 0x1118u + 0xb60u), state_text(m, get_ui_lang(c)));
+            ((set_text_t)VIEW(MLV2_SET_TEXT))((void *)(menu + 0x9350u + 1u * 0x1118u + 0xb60u), state_text(m, lang));
             return 0;
         }
         uint32_t s = idx - 2u;
@@ -1617,6 +1650,11 @@ static int core_before_enter(uint32_t menu, uint32_t leaf) {
                     if (m->sub_cfg_off) call_entry(m->addr + m->sub_cfg_off, 2);
                     ml_log("mod_cfg", ((uint32_t)s << 8) | m->sub_vals[s]);
                 }
+                const char *st = (m->enabled && m->sub_vals[0] < 3u)
+                    ? (lang == LANG_ZH_TW ? "開啟" : (lang == LANG_ZH_CN ? "开启" : "ON"))
+                    : (lang == LANG_ZH_TW ? "關閉" : (lang == LANG_ZH_CN ? "关闭" : "OFF"));
+                ((set_text_t)VIEW(MLV2_SET_TEXT))(
+                    (void *)(menu + 0x9350u + 1u * 0x1118u + 0xb60u), st);
                 ((set_text_t)VIEW(MLV2_SET_TEXT))(
                     (void *)(menu + 0x9350u + 2u * 0x1118u + 0xb60u),
                     tr_text(m->sub_items[0].opts[m->sub_vals[0]], lang));

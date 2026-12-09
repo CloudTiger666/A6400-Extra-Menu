@@ -311,6 +311,114 @@ int main(void) {
             res = subprocess.run([str(exe)], check=True, capture_output=True, text=True)
             self.assertIn("ISSUE33_HOST_TESTS_OK", res.stdout)
 
+    def test_issue34_shutter_passthrough_and_poweroff_race(self):
+        """Regression test for Issue #34:
+        1) Disabling ShutterSound via Row 1 in its 2-row submenu keeps hooks loaded (src=3 passthrough).
+        2) KEY_POWER_OFF restore latches poweroff_latched so a debouncing worker cannot overwrite stock ISP."""
+        core_src = (REPO_ROOT / "v5-tab7" / "mlv2" / "core_qemu.c").read_text(encoding="utf-8")
+        self.assertIn("is_shutter_sub_mod(m) && m->enabled && m->hook_count > 0u", core_src)
+        self.assertIn('ml_log("ss_pass"', core_src)
+
+        lut_src = (REPO_ROOT / "v5-tab7" / "mods" / "film_sim_tab7.c").read_text(encoding="utf-8")
+        self.assertIn("poweroff_latched", lut_src)
+        self.assertIn("__atomic_store_n(&s->poweroff_latched, 1u, __ATOMIC_RELEASE)", lut_src)
+
+        cc = shutil.which("cc") or shutil.which("clang") or shutil.which("gcc")
+        if not cc:
+            self.skipTest("No host C compiler available")
+        harness = r'''
+#include <assert.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <unistd.h>
+
+typedef struct {
+    volatile uint32_t pending_seq;
+    volatile uint32_t applied_seq;
+    volatile uint32_t isp_lock;
+    volatile uint32_t poweroff_latched;
+    volatile uint32_t keep_active;
+    volatile uint32_t worker_in_debounce;
+    volatile uint32_t stop_test;
+    volatile uint32_t sim_isp_val; /* 0x4d9 = stock, 0x777 = LUT */
+} state_t;
+
+static state_t S;
+
+static void apply_preset_sim(state_t *s) {
+    while (__sync_lock_test_and_set(&s->isp_lock, 1u)) usleep(50);
+    if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
+        __sync_lock_release(&s->isp_lock);
+        return;
+    }
+    s->sim_isp_val = 0x777u;
+    __atomic_store_n(&s->keep_active, 1u, __ATOMIC_RELEASE);
+    __sync_lock_release(&s->isp_lock);
+}
+
+static void poweroff_restore_sim(state_t *s) {
+    __atomic_store_n(&s->poweroff_latched, 1u, __ATOMIC_RELEASE);
+    __atomic_store_n(&s->keep_active, 0u, __ATOMIC_RELEASE);
+    while (__sync_lock_test_and_set(&s->isp_lock, 1u)) usleep(50);
+    uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+    __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+    s->sim_isp_val = 0x4d9u;
+    __sync_lock_release(&s->isp_lock);
+}
+
+static void *worker_fn(void *arg) {
+    state_t *s = (state_t *)arg;
+    while (!__atomic_load_n(&s->stop_test, __ATOMIC_ACQUIRE)) {
+        if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) {
+            usleep(500);
+            continue;
+        }
+        uint32_t p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+        uint32_t a = __atomic_load_n(&s->applied_seq, __ATOMIC_ACQUIRE);
+        if (p != a) {
+            __atomic_store_n(&s->worker_in_debounce, 1u, __ATOMIC_RELEASE);
+            usleep(4000); /* deterministic debounce window */
+            __atomic_store_n(&s->worker_in_debounce, 0u, __ATOMIC_RELEASE);
+            if (__atomic_load_n(&s->poweroff_latched, __ATOMIC_ACQUIRE)) continue;
+            p = __atomic_load_n(&s->pending_seq, __ATOMIC_ACQUIRE);
+            apply_preset_sim(s);
+            __atomic_store_n(&s->applied_seq, p, __ATOMIC_RELEASE);
+            continue;
+        }
+        usleep(200);
+    }
+    return NULL;
+}
+
+int main(void) {
+    for (int iter = 0; iter < 20; iter++) {
+        S = (state_t){0};
+        S.sim_isp_val = 0x777u;
+        pthread_t th;
+        assert(pthread_create(&th, NULL, worker_fn, &S) == 0);
+        __atomic_add_fetch(&S.pending_seq, 1u, __ATOMIC_SEQ_CST);
+        while (!__atomic_load_n(&S.worker_in_debounce, __ATOMIC_ACQUIRE)) usleep(50);
+        /* Trigger poweroff restore right inside the debounce window! */
+        poweroff_restore_sim(&S);
+        usleep(10000); /* wait well past debounce end */
+        assert(S.sim_isp_val == 0x4d9u);
+        assert(S.keep_active == 0u);
+        __atomic_store_n(&S.stop_test, 1u, __ATOMIC_RELEASE);
+        pthread_join(th, NULL);
+    }
+    puts("ISSUE34_HOST_TESTS_OK");
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "test_i34.c"
+            exe = Path(td) / "test_i34"
+            src.write_text(harness, encoding="utf-8")
+            subprocess.run([cc, "-pthread", str(src), "-o", str(exe)], check=True)
+            res = subprocess.run([str(exe)], check=True, capture_output=True, text=True)
+            self.assertIn("ISSUE34_HOST_TESTS_OK", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
