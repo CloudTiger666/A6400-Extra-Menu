@@ -43,7 +43,7 @@ static const int16_t COLOR_B2_STOCK[9] = {1024,-88,88,51,1024,-51,48,-289,1264};
 #define STOCK_SNAP_MAGIC  0x56504853u /* "VPHS" */
 #define CINE_CB_MAGIC     0x43343232u /* "C422" */
 #define DCAL_CB_MAGIC     0x4443414Cu /* "DCAL" */
-#define POFF_CB_MAGIC     0x504f4646u /* "POFF" */
+#include "lut_restore.h"
 
 struct sr_bss {
     uint8_t  cfg_opt;   /* __smod_bss + 0: 0=Reset, 1=Cancel */
@@ -98,6 +98,8 @@ static long sc6(long n, long a, long b, long c, long d, long e, long f) {
 }
 #define SR_DSB() __asm__ volatile("dsb" ::: "memory")
 #endif
+
+#include "stock_isp_matrix.h"
 
 static int read_cb_ptr(const char *path, uint32_t want_magic, uint32_t *out_fn) {
     int fd = (int)sc3(5, (long)path, 0, 0);
@@ -167,12 +169,20 @@ static int restore_stock_isp(int fd) {
     else return 0;
 
     if (!verify_fc_page(fd, pa->fc_gamma_pa)) return 0;
+    int16_t a0[9], a1[9], b2[9];
+    if (!load_persist_stock_mat(a0, a1, b2)) {
+        for (int i = 0; i < 9; i++) {
+            a0[i] = COLOR_A0_STOCK[i];
+            a1[i] = COLOR_A1_STOCK[i];
+            b2[i] = COLOR_B2_STOCK[i];
+        }
+    }
     int ok = 1;
     ok &= write_table(fd, pa->ec_gamma_pa, 96, 4, EC_GAMMA_STOCK);
     ok &= write_table(fd, pa->fc_gamma_pa, 96, 2, FC_GAMMA_STOCK);
-    ok &= write_table(fd, pa->color_a0_pa, 9, 2, COLOR_A0_STOCK);
-    ok &= write_table(fd, pa->color_a1_pa, 9, 2, COLOR_A1_STOCK);
-    ok &= write_table(fd, pa->color_b2_pa, 9, 2, COLOR_B2_STOCK);
+    ok &= write_table(fd, pa->color_a0_pa, 9, 2, a0);
+    ok &= write_table(fd, pa->color_a1_pa, 9, 2, a1);
+    ok &= write_table(fd, pa->color_b2_pa, 9, 2, b2);
 
     uint16_t cc_off = 0xffffu;
     ok &= write_table(fd, pa->cc_tuning_pa, 1, 2, &cc_off);
@@ -258,6 +268,13 @@ void safe_reset_cfg(int reason) {
     (void)reason;
     if (SR->cfg_opt != 0u) return; /* 1 = Cancel */
 
+    int reset_lock = (int)sc3(5, (long)LUT_RESET_LOCK_PATH, 0xc1 /* O_WRONLY|O_CREAT|O_EXCL */, 0644);
+    if (reset_lock < 0) {
+        write_reset_log(2, 2, 0, 2, 0);
+        return;
+    }
+    sc3(6, reset_lock, 0, 0);
+
     int cine_st = 2, dcal_cb = 0, vph_st = 2, lcb_st = 2, isp_st = 0, cfg_cnt = 0;
     uint32_t fn = 0u;
 
@@ -276,21 +293,39 @@ void safe_reset_cfg(int reason) {
         dcal_cb = 1;
     }
 
-    /* 3. Stop FilmSimLUT keepalive (tracked separately so it cannot mask ISP restore failure) */
-    if (read_cb_ptr("/tmp_bt/mods/lut_poff.ptr", POFF_CB_MAGIC, &fn)) {
-        ((void (*)(void))(uintptr_t)fn)();
-        lcb_st = 1;
+    int delegated_isp = 0;
+    int cb_fd = (int)sc3(5, (long)LUT_RESTORE_PATH, 0, 0);
+    if (cb_fd >= 0) {
+        delegated_isp = 1;
+        lcb_st = 0;
+        uint32_t rec[3];
+        long n = sc3(3, cb_fd, (long)rec, sizeof(rec));
+        sc3(6, cb_fd, 0, 0);
+        if (n == (long)sizeof(rec) && rec[0] == LUT_RESTORE_MAGIC &&
+            rec[2] >= 0x00100000u && (rec[2] & 1u)) {
+#ifdef HOST_TEST
+            extern int host_invoke_lut_reset(uint32_t fn);
+            isp_st = host_invoke_lut_reset(rec[2]);
+#else
+            isp_st = ((int (*)(void))(uintptr_t)rec[2])();
+#endif
+            lcb_st = isp_st;
+        } else if (n == 8 && rec[0] == LUT_RESTORE_MAGIC &&
+                   rec[1] >= 0x00100000u && (rec[1] & 1u)) {
+            ((void (*)(void))(uintptr_t)rec[1])();
+            lcb_st = 1;
+            delegated_isp = 0;
+        }
     }
 
     int mem_fd = (int)sc3(5, (long)"/dev/mem", 0x101002 /* O_RDWR|O_SYNC */, 0);
     if (mem_fd < 0) mem_fd = (int)sc3(5, (long)"/dev/mem", 2, 0);
     if (mem_fd >= 0) {
-        isp_st = restore_stock_isp(mem_fd);
+        if (!delegated_isp) isp_st = restore_stock_isp(mem_fd);
         vph_st = restore_vph_snap(mem_fd);
         if (vph_st == 2 && dcal_cb) vph_st = 1;
         sc3(6, mem_fd, 0, 0);
     } else {
-        isp_st = 0;
         /* If VPH snapshot exists or DisplayCal callback ran without /dev/mem verify, report fail */
         vph_st = restore_vph_snap(-1);
         if (vph_st == 2 && dcal_cb) vph_st = 0;
@@ -309,6 +344,7 @@ void safe_reset_cfg(int reason) {
     cfg_cnt += unlink_if_exists("/tmp/a6400-boot.guard");
     cfg_cnt += unlink_if_exists("/tmp_bt/mods/lut_pack.cfg");
 
+    sc3(10 /* unlink */, (long)LUT_RESET_LOCK_PATH, 0, 0);
     SR->run_cnt++;
     write_reset_log(cine_st, vph_st, isp_st, lcb_st, cfg_cnt);
 }

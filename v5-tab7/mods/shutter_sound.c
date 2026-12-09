@@ -12,6 +12,7 @@
  *   LkmBeepIF::beepPlay(0x33 + sound_idx) with re-entrancy guard and bounded log file.
  */
 #include <stdint.h>
+#include "lut_restore.h"
 
 #define CFG_PATH    "/tmp_bt/mods/shutter_sound.cfg"
 #define PERSIST_CFG "/tmp/a6400-ss.cfg"
@@ -141,6 +142,12 @@ static uint8_t query_drive_mode_safe(void) {
 static uint8_t query_drive_mode_safe(void) { return 4u; }
 #endif
 
+#ifdef HOST_TEST
+long host_sc3(long n, long a, long b, long c);
+long host_sc5(long n, long a, long b, long c, long d, long e);
+static long sc3(long n, long a, long b, long c) { return host_sc3(n, a, b, c); }
+static long sc5(long n, long a, long b, long c, long d, long e) { return host_sc5(n, a, b, c, d, e); }
+#else
 static long sc3(long n, long a, long b, long c) {
     register long r0 __asm__("r0") = a, r1 __asm__("r1") = b, r2 __asm__("r2") = c;
     register long r7 __asm__("r7") = n;
@@ -155,6 +162,7 @@ static long sc5(long n, long a, long b, long c, long d, long e) {
     __asm__ volatile("svc #0" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r3), "r"(r4), "r"(r7) : "memory");
     return r0;
 }
+#endif
 
 static void write_file_bytes(const char *path, const void *buf, uint32_t sz) {
     int fd = (int)sc3(5, (long)path, 0x241 /* O_WRONLY|O_CREAT|O_TRUNC */, 0644);
@@ -385,15 +393,33 @@ int ss_sound_hook(void *sys_sound_data, uint32_t sound_id) {
 }
 
 static void maybe_restore_lut_on_poweroff(void) {
-    static const char cb_path[] = "/tmp_bt/mods/lut_poff.ptr";
-    int fd = (int)sc3(5, (long)cb_path, 0, 0);
+    /* Cover shutdown before FilmSimLUT publishes its first restore callback. */
+    int marker = (int)sc3(5, (long)LUT_SHUTDOWN_PATH, 0x41 /* O_WRONLY|O_CREAT */, 0644);
+    if (marker >= 0) sc3(6, marker, 0, 0);
+    int fd = (int)sc3(5, (long)LUT_RESTORE_PATH, 0, 0);
     if (fd < 0) return;
-    uint32_t rec[2] = { 0u, 0u };
-    long r = sc3(3, fd, (long)rec, 8);
+    uint32_t rec[3];
+    long r = sc3(3, fd, (long)rec, sizeof(rec));
     sc3(6, fd, 0, 0);
-    sc3(10 /* unlink */, (long)cb_path, 0, 0);
-    if (r == 8 && rec[0] == 0x504f4646u && (rec[1] & 1u) != 0u) {
+    if ((r != 8 && r != (long)sizeof(rec)) || rec[0] != LUT_RESTORE_MAGIC || (rec[1] & 1u) == 0u) return;
+    if (r == 8) {
+#ifdef HOST_TEST
+        extern void host_invoke_legacy_poff_cb(uint32_t fn);
+        host_invoke_legacy_poff_cb(rec[1]);
+#else
         ((void (*)(void))(uintptr_t)rec[1])();
+#endif
+        return;
+    }
+    for (int attempt = 0; attempt < 2; attempt++) {
+#ifdef HOST_TEST
+        extern int host_invoke_poff_cb(uint32_t fn);
+        int rc = host_invoke_poff_cb(rec[1]);
+#else
+        int rc = ((int (*)(void))(uintptr_t)rec[1])();
+#endif
+        /* An exhausted lock wait already consumed the shutdown retry window. */
+        if (rc != 0) break;
     }
 }
 
@@ -474,11 +500,7 @@ static int is_hk_release(uint32_t id) {
 }
 
 static int hk_matches_mode(uint32_t group, uint8_t mode) {
-    if (mode == 0u) return group == 1u; /* Hold MENU */
-    if (mode == 1u) return group == 2u; /* Hold C1 */
-    if (mode == 2u) return group == 3u; /* Hold C2/Del */
-    if (mode == 3u) return group == 4u; /* Hold AEL */
-    return 0;                           /* mode 4 = disabled */
+    return mode < 4u && group == (uint32_t)mode + 1u;
 }
 
 static void maybe_summon_lut(void) {
