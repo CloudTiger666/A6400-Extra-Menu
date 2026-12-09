@@ -464,7 +464,14 @@ HOOK_HOST_FALLBACKS = (
 def build_hook_from_camera(cam, stub_bytes, remote_path="/usr/lib/libAK8975.so", hash_algo="sha256", b64_mode="busybox"):
     """Pull camera's stock preload host SO (libAK8975.so first, with A6100/A6400 fallbacks),
     patch with open-source ARM stub, and return (so_bytes, sha256)."""
-    import build_autoexec_hook as hook_builder
+    try:
+        import build_autoexec_hook as hook_builder
+    except ImportError as exc:
+        raise RuntimeError(
+            "Missing tools/build_autoexec_hook.py (required on first-time stock camera install). "
+            "Download it next to pmca_deploy_v3_clite.py from "
+            "https://raw.githubusercontent.com/PCIEARIA/A6400-Extra-Menu/main/tools/build_autoexec_hook.py"
+        ) from exc
 
     candidates = [remote_path] + [p for p in HOOK_HOST_FALLBACKS if p != remote_path]
     last_err = None

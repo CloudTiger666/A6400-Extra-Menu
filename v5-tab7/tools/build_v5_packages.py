@@ -888,6 +888,7 @@ def main():
         (nowsl_root / "tools").mkdir(exist_ok=True)
         shutil.copy2(Path(__file__).resolve().parent / "cube2a6400.py", nowsl_root / "tools" / "cube2a6400.py")
         shutil.copy2(DIST_ROOT / "tools" / "pmca_deploy_v3_clite.py", nowsl_root / "tools" / "pmca_deploy_v3_clite.py")
+        shutil.copy2(DIST_ROOT / "tools" / "build_autoexec_hook.py", nowsl_root / "tools" / "build_autoexec_hook.py")
         if (nowsl_root / "bonus_sd_luts").exists():
             shutil.rmtree(nowsl_root / "bonus_sd_luts")
         sd_dst_nowsl = nowsl_root / "SD卡濾鏡包_複製A6400到SD卡根目錄"

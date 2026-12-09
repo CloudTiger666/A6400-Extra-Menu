@@ -63,7 +63,7 @@ fi
 
 ## Step 3 — Fetch & Verify Latest Official Release (No Hardcoded Versions)
 
-Download the **`Win-NoWSL`** ZIP from GitHub Releases (macOS uses only `local-boot-package/`, `tools/pmca_deploy_v3_clite.py`, and `hook-stub.bin` inside it — never run `.exe`/`.dll`/`.bat`):
+Download the **`Win-NoWSL`** ZIP from GitHub Releases (macOS uses only `local-boot-package/`, `tools/pmca_deploy_v3_clite.py`, `tools/build_autoexec_hook.py`, and `hook-stub.bin` inside it — never run `.exe`/`.dll`/`.bat`):
 
 - **For A6400**: query `https://api.github.com/repos/PCIEARIA/A6400-Extra-Menu/releases/latest` and pick the asset matching `A6400-Tab7-LUT-3Sound-Win-NoWSL-*.zip` (or `A6400-Factory-Color-Reset-Patch-*.zip` for `color-reset`).
 - **For A6100**: query `https://api.github.com/repos/PCIEARIA/A6400-Extra-Menu/releases` and pick the newest release tag containing `a6100` and its `A6100-Tab7-LUT-3Sound-Win-NoWSL-*.zip` asset.
@@ -103,6 +103,12 @@ else
 fi
 chmod -R u+w package
 
+# Ensure tools/build_autoexec_hook.py is present (needed on first-time stock cameras; older ZIPs omitted it)
+if [ ! -f package/tools/build_autoexec_hook.py ]; then
+  curl -fsSL -o package/tools/build_autoexec_hook.py \
+    https://raw.githubusercontent.com/PCIEARIA/A6400-Extra-Menu/main/tools/build_autoexec_hook.py
+fi
+
 # Fail-closed integrity check
 python3 - <<'PY'
 import hashlib, json, pathlib
@@ -111,6 +117,7 @@ for req in [
     pkg / "local-boot-package/manifest.json",
     pkg / "local-boot-package/persistent/a6400-film-boot-v15.tar",
     pkg / "tools/pmca_deploy_v3_clite.py",
+    pkg / "tools/build_autoexec_hook.py",
     pkg / "hook-stub.bin",
 ]:
     assert req.is_file(), f"Missing required file: {req}"
